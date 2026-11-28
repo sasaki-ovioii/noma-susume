@@ -83,7 +83,7 @@
     "floor1": {
       "name": "1階",
       "note": "nomaは建物の1階の左半分。左の壁からガラス戸まで0.28m、ガラス戸の右端から右の壁まで0.20m（どれも仮）",
-      "size": {"w": 4.9, "d": 2.821},
+      "size": {"w": 4.9, "d": 2.621},
       "wallHeight": 2.7,
       "walls": [
         {"side": "north", "openings": [{"x0": 0.0, "x1": 1.825, "note": "階段の上り口（左の壁から、いちばん左の古本棚まで）"}]},
@@ -98,13 +98,13 @@
         {"id": "f1_used1", "type": "used_book_shelf", "label": "古本棚（階段のすぐ右）", "x": 2.48125, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true, "topProps": ["plaque", "frame", "paper_stand"]},
         {"id": "f1_used2", "type": "used_book_shelf", "label": "古本棚（右の奥の隅は、右の壁の古本棚の奥行き分だけ空ける）", "x": 3.79375, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true},
         {"id": "f1_used3", "type": "used_book_shelf", "label": "古本棚（右の壁。奥の古本棚の手前から）", "x": 4.675, "z": 1.10625, "w": 0.45, "d": 1.3125, "h": 1.2, "facing": 270, "showpiece": true},
-        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする。ガラス戸から0.10m、右の壁の古本棚の手前の端から0.10m）", "x": 3.127, "z": 2.29175, "w": 1.694, "d": 0.8585, "h": 0.45, "facing": 0},
-        {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.28, "z": 2.531, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
-        {"id": "f1_guide", "type": "usage_guide", "label": "使い方ガイド（入ってすぐ左の壁。ガラス戸から1.29m）", "x": 0.01, "z": 1.531, "y": 1.5, "w": 0.6, "h": 0.8, "facing": 90, "wall": "west"}
+        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする。ガラス戸から0.10m。右の壁の古本棚の手前の端とは約0.07m空く）", "x": 3.127, "z": 2.1776, "w": 1.694, "d": 0.6868, "h": 0.45, "facing": 0},
+        {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.28, "z": 2.331, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
+        {"id": "f1_guide", "type": "usage_guide", "label": "使い方ガイド（入ってすぐ左の壁。ガラス戸から1.29m）", "x": 0.01, "z": 1.331, "y": 1.5, "w": 0.6, "h": 0.8, "facing": 90, "wall": "west"}
       ],
-      "spawns": {"fromStreet": {"x": 1.28, "z": 2.121, "facing": 0}, "fromStairs": {"x": 0.9125, "z": 0.6, "facing": 180}},
+      "spawns": {"fromStreet": {"x": 1.28, "z": 1.921, "facing": 0}, "fromStairs": {"x": 0.9125, "z": 0.6, "facing": 180}},
       "triggers": [
-        {"id": "t_f1_out", "to": "street", "spawn": "fromFloor1", "x": 1.28, "z": 2.921, "w": 1.8, "d": 0.4, "needsDoorOpen": "mainDoor"},
+        {"id": "t_f1_out", "to": "street", "spawn": "fromFloor1", "x": 1.28, "z": 2.721, "w": 1.8, "d": 0.4, "needsDoorOpen": "mainDoor"},
         {"id": "t_f1_up", "to": "stairs", "spawn": "fromFloor1", "x": 0.9125, "z": -0.6, "w": 1.825, "d": 0.8}
       ]
     },
