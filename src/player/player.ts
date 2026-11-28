@@ -31,10 +31,11 @@ export class Player {
   private readonly body = new THREE.Group();
   private readonly legL = new THREE.Group();
   private readonly legR = new THREE.Group();
-  /** 箱庭の座標での位置と、床の高さ */
+  /** 箱庭の座標での位置と、床の高さ（見た目の高さは、段を上るときなめらかに追いつく） */
   x = 0;
   z = 0;
   y = 0;
+  private groundY = 0;
   /** 体の向き（y 回転。0 なら +z を向く） */
   heading = 0;
   private phase = 0;
@@ -74,7 +75,7 @@ export class Player {
   place(x: number, z: number, facing: number, ground: CollisionMap) {
     this.x = x;
     this.z = z;
-    this.y = ground.groundY(x, z) ?? 0;
+    this.y = this.groundY = ground.groundY(x, z) ?? 0;
     this.heading = ((180 - facing) * Math.PI) / 180;
     this.phase = 0;
     this.swing = 0;
@@ -95,7 +96,7 @@ export class Player {
       moved = Math.hypot(p.x - this.x, p.z - this.z);
       this.x = p.x;
       this.z = p.z;
-      this.y = ground.groundY(this.x, this.z) ?? this.y;
+      this.groundY = ground.groundY(this.x, this.z) ?? this.groundY;
       // 歩いている方向へ、なめらかに体を向ける（1秒あたり turnSpeedRad まで）
       const target = Math.atan2(dir.x, dir.y);
       let diff = target - this.heading;
@@ -103,6 +104,9 @@ export class Player {
       const maxTurn = c.turnSpeedRad * dt;
       this.heading += Math.max(-maxTurn, Math.min(maxTurn, diff));
     }
+    // 段の高さが変わったら、0.1秒くらいで追いつく（坂のときはほぼそのまま）
+    this.y += (this.groundY - this.y) * Math.min(1, dt * 20);
+
     // 歩くと脚を振り、体を揺らす。止まるとまっすぐ立つ
     const walking = moved > 1e-4;
     this.swing += ((walking ? 1 : 0) - this.swing) * Math.min(1, dt * 10);

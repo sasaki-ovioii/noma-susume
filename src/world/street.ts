@@ -272,7 +272,7 @@ const EDGE = 0.02;
 
 /**
  * 店の前の当たり判定（8章）。歩けるのは deck・steps・tiles・paving（車道は z が paving の手前の端より先へ出られない）。
- * 入口の木の段は坂として扱い、z に応じて yBottom→yTop。
+ * 入口の木の段は踏み面が深いので坂にせず、その位置の段の踏み面の高さにする（ささきの決定）。
  * デッキの縁のうち段がつながっていないところ（前の段のない部分と左右の端）と、段の左右の端からは降りられない
  */
 function addStreetCollision(dio: Diorama, spec: StreetSpec) {
@@ -283,10 +283,7 @@ function addStreetCollision(dio: Diorama, spec: StreetSpec) {
   const p = spec.paving;
   const b = spec.bounds;
   c.addWalk('deck', dk, dk.y);
-  c.addWalk('steps', st, (_x: number, z: number) => {
-    const k = Math.min(1, Math.max(0, (st.z1 - z) / (st.z1 - st.z0)));
-    return st.yBottom + (st.yTop - st.yBottom) * k;
-  });
+  c.addWalk('steps', st, (x: number, z: number) => groundAt(spec, x, z));
   c.addWalk('tiles', t, t.y);
   c.addWalk('paving', { x0: b.x0, x1: b.x1, z0: p.z0, z1: p.z1 }, p.y);
 
