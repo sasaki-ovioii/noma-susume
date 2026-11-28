@@ -39,7 +39,8 @@
           "textColors": ["logoNoma", "logoBooks"]
         },
         "floor2Window": {"x0": 0.3, "x1": 8.14, "y0": 4.4, "y1": 5.9, "panes": 6, "curtain": "curtainSheer"},
-        "floor1Y": 0.8
+        "floor1Y": 0.8,
+        "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く", "x0": 4.18, "x1": 8.44, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 5.08, "x1": 6.48, "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 5.28, "x1": 6.28, "z0": 0.1, "z1": 0.7}}
       },
       "deck": {"x0": 0.0, "x1": 4.18, "z0": 0.0, "z1": 1.2, "y": 0.8},
       "steps": {
@@ -58,8 +59,7 @@
       "paving": {"z0": 3.5, "z1": 6.0, "y": 0.0},
       "road": {"z0": 6.0, "z1": 12.0, "y": -0.12},
       "neighbors": [
-        {"id": "left", "x0": -5.3, "x1": -0.3, "height": 7.2, "kind": "plain"},
-        {"id": "right", "x0": 8.74, "x1": 13.34, "height": 6.2, "kind": "danceCafe", "note": "右隣は雰囲気だけ。店名・ロゴ・窓の文字は出さない", "floor1": {"boards": "neighborWood", "door": {"x0": 9.64, "x1": 11.04, "glass": "frostedGlass", "frame": "neighborDoor"}}, "awning": true, "sign": {"color": "signWhite", "frame": "neighborDoor", "text": null}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 9.84, "x1": 10.84, "z0": 0.1, "z1": 0.7}}
+        {"id": "left", "x0": -5.3, "x1": -0.3, "height": 7.2, "kind": "plain"}
       ],
       "objects": [
         {"id": "sw_sign", "type": "sign_aframe", "label": "立て看板", "x": 3.4, "z": 3.0, "w": 0.6, "d": 0.5, "h": 0.9, "facing": 180, "text": "2階に、本屋とカフェがあります"},

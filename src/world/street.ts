@@ -51,7 +51,8 @@ export function buildStreet(spec: StreetSpec, offset: [number, number, number], 
   // ---- 建物 ----
   buildBuilding(dio, spec, ctx);
 
-  // ---- 両隣 ----
+  // ---- 1階の右半分のダンスカフェと、隣の建物 ----
+  if (bd.tenant) buildTenant(root, bd.tenant, spec, ctx);
   for (const n of spec.neighbors) buildNeighbor(root, n, spec, ctx, bd.depth);
 
   // ---- 小物 ----
@@ -223,41 +224,40 @@ function awningMesh(mat: THREE.Material, x0: number, x1: number, yTop: number, y
   return m;
 }
 
-/** 両隣の建物（雰囲気だけ。右隣の店名・ロゴ・窓の文字は出さない） */
+/** 隣の建物（いまは左隣だけ。平らな箱） */
 function buildNeighbor(root: THREE.Group, n: any, spec: StreetSpec, ctx: BuildCtx, depth: number) {
-  const { mats } = ctx;
   const fz: number = spec.building.facadeZ;
   const W = n.x1 - n.x0;
-  const cx = (n.x0 + n.x1) / 2;
-  if (n.kind === 'plain') {
-    root.add(box(mats.get('neighborPlain'), W, n.height, depth, cx, 0, fz - depth / 2));
-    return;
+  root.add(box(ctx.mats.get('neighborPlain'), W, n.height, depth, (n.x0 + n.x1) / 2, 0, fz - depth / 2));
+}
+
+/**
+ * 建物の1階の右半分のダンスカフェ（雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない）。
+ * 板張り・すりガラスの扉・前の白いタイル・玄関マット。日よけは建物の日よけがそのまま続く
+ */
+function buildTenant(root: THREE.Group, t: any, spec: StreetSpec, ctx: BuildCtx) {
+  const { mats } = ctx;
+  const fz: number = spec.building.facadeZ;
+  const W = t.x1 - t.x0;
+  const cx = (t.x0 + t.x1) / 2;
+  // 板張りは外壁の面のすぐ前に貼る
+  root.add(box(mats.get(t.boards), W, t.boardsTop, 0.03, cx, 0, fz + FACE_OUT + 0.015));
+  const front = fz + FACE_OUT + 0.03;
+  const ft = t.frontTiles;
+  let groundY = 0;
+  if (ft) {
+    // 店の前のタイルの上に重ねる白いタイル（ちらつかないよう1cmだけ高くする）
+    groundY = spec.tiles.y + 0.01;
+    root.add(box(mats.get(ft.color), W, groundY + GROUND, ft.z1 - ft.z0, cx, -GROUND, (ft.z0 + ft.z1) / 2));
   }
-  // 右隣：板張り・日よけ・すりガラスの扉・白い看板（文字なし）
-  root.add(box(mats.get(n.floor1?.boards ?? 'neighborWood'), W, n.height, depth, cx, 0, fz - depth / 2));
-  const ft = n.frontTiles;
-  if (ft) root.add(box(mats.get(ft.color), W, spec.tiles.y + 0.2, ft.z1 - ft.z0, cx, -0.2, (ft.z0 + ft.z1) / 2));
-  const dr = n.floor1?.door;
-  const groundY = ft ? spec.tiles.y : 0;
+  const dr = t.door;
   if (dr) {
     const dw = dr.x1 - dr.x0;
-    const dh = 2.2;
-    root.add(box(mats.get(dr.frame), dw, dh, 0.05, dr.x0 + dw / 2, groundY, fz + 0.025));
-    root.add(box(mats.get(dr.glass), dw - 0.16, dh - 0.2, 0.02, dr.x0 + dw / 2, groundY + 0.1, fz + 0.05));
+    root.add(box(mats.get(dr.frame), dw, dr.height, 0.05, dr.x0 + dw / 2, groundY, front + 0.025));
+    root.add(box(mats.get(dr.glass), dw - 0.16, dr.height - 0.2, 0.02, dr.x0 + dw / 2, groundY + 0.1, front + 0.05));
   }
-  if (n.mat) {
-    const m = n.mat;
+  if (t.mat) {
+    const m = t.mat;
     root.add(box(mats.get('floorMat'), m.x1 - m.x0, 0.01, m.z1 - m.z0, (m.x0 + m.x1) / 2, groundY, (m.z0 + m.z1) / 2));
-  }
-  if (n.awning) {
-    const aw = spec.building.awning;
-    root.add(awningMesh(mats.get('awning'), n.x0, n.x1, aw.yTop, aw.yFront, aw.depth, fz));
-  }
-  if (n.sign) {
-    const sy = spec.building.fasciaSign.y0;
-    const sh = spec.building.fasciaSign.y1 - sy;
-    const sw = W * 0.6;
-    root.add(box(mats.get(n.sign.frame), sw + 0.08, sh + 0.08, 0.05, cx, sy - 0.04, fz + 0.025));
-    root.add(box(mats.get(n.sign.color), sw, sh, 0.06, cx, sy, fz + 0.03));
   }
 }

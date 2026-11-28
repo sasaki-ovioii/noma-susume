@@ -116,7 +116,7 @@ noma-susume/
 
 | 場所 | キー（使う場所） |
 | --- | --- |
-| 店の前 | facadeCream（外壁）、brickTan（建物の端のレンガの柱）、signWhite・signFrame（看板の地と枠）、logoNoma・logoBooks（看板の「noma」「books」の文字）、awning（日よけ。右隣も）、deckWood（入口の段とデッキ）、handrailWood（手すりの木。階段も）、sidewalkTile（店の前のタイル）、pavingRed・pavingGrey（歩道の舗装。2色をまだらに）、road（車道）、neighborPlain（左隣の建物）、neighborWood・neighborDoor・frostedGlass・neighborTile（右隣の板張り・扉の枠・すりガラス・前の白いタイル）、pole（電柱）、glass（ガラス。不透明度0.3） |
+| 店の前 | facadeCream（外壁）、brickTan（建物の端のレンガの柱）、signWhite・signFrame（看板の地と枠）、logoNoma・logoBooks（看板の「noma」「books」の文字）、awning（日よけ。ダンスカフェの前も）、deckWood（入口の段とデッキ）、handrailWood（手すりの木。階段も）、sidewalkTile（店の前のタイル）、pavingRed・pavingGrey（歩道の舗装。2色をまだらに）、road（車道）、neighborPlain（左隣の建物）、neighborWood・neighborDoor・frostedGlass・neighborTile（1階の右半分のダンスカフェの板張り・扉の枠・すりガラス・前の白いタイル）、pole（電柱）、glass（ガラス。不透明度0.3） |
 | 1階・階段 | wallWhite（壁。2階も）、stairTread・stairNosing（階段の段と、段の先の金属）、benchWood（1階のベンチ）、shelfWhite（白い本棚。2階も）、lightWood（階段と踊り場の棚板、窓際カウンター、レジ、絵本コーナーの棚）、globeLight（階段の球形のライト） |
 | 2階 | floorConcrete（床。1階も仮でこの色）、floorMat（1階の玄関マット）、darkWood（中央の島の棚、濃い木の椅子）、oak（テーブル、展示棚、オーク色の椅子、時計と額の枠）、softWood（木の小テーブル）、sofaBeige（ソファー）、cushionBlue・cushionWhite（クッション）、leaf・leafLight・trunk・potDark（観葉植物）、rattan（かご）、windowFrame（窓枠）、curtainSheer（白い半透明のカーテン。不透明度0.75）、curtainBeige・curtainGrey（両端の厚手のカーテン。グレーは絵本コーナー）、menuBlue（メニューブックの表紙）、canvasWhite（布のポケットのラック）、applianceWhite（エアコン、時計の文字盤、キッチンの調理台）、doorGrey・exitGreen（閉じたドアと非常口の緑の表示。仮）、pandaBlack（パンダのクッションの黒い模様）、dinoBlue・dinoYellow・dinoRed（恐竜のぬいぐるみ） |
 | 共通 | ironBlack（ガラスの枠、手すりの鉄、吊り下げライトの笠、スピーカー、黒い小テーブル、黒い椅子、ブックスタンド）、spotWarm（吊り下げライトの笠の内側）、background（背景、切り替えのフェード）、player・skin・pants（プレイヤーの服・肌・ずぼん）、books（本の色。10色から選ぶ） |
@@ -146,7 +146,7 @@ noma-susume/
 
 | 箱庭 | id | 大きさ | 中身 |
 | --- | --- | --- | --- |
-| 店の前 | street | 建物の幅8.44m。デッキ、木の段、店の前のタイル、歩道、車道 | クリーム色の外壁と端のレンガの柱、日よけ、看板、ガラスの店先（左の1枚が引き戸）、木の段とデッキ、立て看板、電柱と光る看板、自転車2台、両隣の建物。ガラス越しに1階が見える |
+| 店の前 | street | 建物の幅8.44m。デッキ、木の段、店の前のタイル、歩道、車道 | クリーム色の外壁と端のレンガの柱、日よけ、看板、ガラスの店先（左の1枚が引き戸）、1階の右半分のダンスカフェ、木の段とデッキ、立て看板、電柱と光る看板、自転車2台、左隣の建物。ガラス越しに1階が見える |
 | 1階 | floor1 | 8.44 × 4.59m | 白い古本棚3つ、ベンチ、入口、階段の上り口、入ってすぐ左の壁の使い方ガイド |
 | 階段 | stairs | 幅1.0m、9段＋踊り場＋6段 | 壁の展示本、踊り場の棚板・モーニングの案内・観葉植物、チラシの一角、球形のライト2つ、手すり |
 | 2階 | floor2 | 8.34 × 9.23m（ほかにレジ裏・キッチン・絵本コーナー） | 壁の本棚（右の壁の3つは面陳）、柱2本と時計、両面の棚3つ、展示棚と使い方ガイド、ソファー席と小テーブル6つ、テーブル席6つ、窓際カウンター6席、観葉植物2つ、スピーカー2つ、吊り下げライト4つ、レジ、絵本コーナー |
@@ -164,7 +164,7 @@ noma-susume/
 - **spawns**：箱庭に入ったときの出現位置と向き
 - `triggers`：この範囲に入ると、`to` の箱庭の `spawn` の位置へ切り替わる（9章）。`needsDoorOpen` があるものは、そのドアが開いているときだけ働く
 - 階段（`stairs`）：形が特殊なので、`flights`（段と踊り場）、`floors`（上り口と出口）、`walls`（線で表した壁）で表す。壁は段の一番高いところより1.7m上までの高さにする。`objects` の小物は、`wall` の壁に付けるか、`y` の高さに置く
-- 店の前（`street`）：`building` は建物。奥行き5mの屋根付きの箱にして、正面のガラス（`storefront`）の部分だけ中が見えるようにする。`pillars` は両端のレンガの柱、`awning` は日よけ（布の板を手前へ下げて傾ける）、`fasciaSign` は看板（白地に濃い枠。文字は「noma」を青緑、「books」を黒）、`floor2Window` は2階の窓（中に白いカーテンが見える）。`deck`・`steps`・`tiles`・`paving`・`road` は地面で、歩けるのは `road` 以外。`neighbors` は両隣で、右隣は板張り・日よけ・すりガラスの扉・白い看板（文字なし）で雰囲気だけ出す。`interactables` は近づくとボタンが出るもの（v0.1は入口のドアだけ。8章）。`showsDiorama` は、店の前にいるあいだ一緒に描く箱庭（9章）
+- 店の前（`street`）：`building` は建物。奥行き5mの屋根付きの箱にして、正面のガラス（`storefront`）の部分だけ中が見えるようにする。`pillars` は両端のレンガの柱、`awning` は日よけ（布の板を手前へ下げて傾ける）、`fasciaSign` は看板（白地に濃い枠。文字は「noma」を青緑、「books」を黒）、`floor2Window` は2階の窓（中に白いカーテンが見える）。`deck`・`steps`・`tiles`・`paving`・`road` は地面で、歩けるのは `road` 以外。`tenant` は建物の1階の右半分に入っているダンスカフェで、板張り・すりガラスの扉・前の白いタイルで雰囲気だけ出す（店名・ロゴ・看板は出さない。日よけは建物の `awning` がそのまま続く）。nomaは1階の左半分と2階のすべて。`neighbors` は隣の建物（いまは左隣だけ）。`interactables` は近づくとボタンが出るもの（v0.1は入口のドアだけ。8章）。`showsDiorama` は、店の前にいるあいだ一緒に描く箱庭（9章）
 - `doors`：ドアの共通の状態。`mainDoor` は店の前と1階で同じドア（8章）
 
 **オブジェクトの種類と作り方**（高さは各オブジェクトの h を使う）
