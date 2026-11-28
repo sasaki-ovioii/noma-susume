@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { StreetSpec } from '../core/data';
 import type { BuildCtx } from '../objects/context';
-import { buildObject, rawFrame } from '../objects';
+import { buildObject, footprint, rawFrame } from '../objects';
 import { handrail } from '../objects/stairProps';
 import { Diorama } from './diorama';
 import { box, plane } from './shapes';
@@ -43,6 +43,8 @@ export function buildStreet(spec: StreetSpec, offset: [number, number, number], 
   root.add(box(mats.get('deckWood'), dk.x1 - dk.x0, dk.y, dk.z1 - dk.z0, (dk.x0 + dk.x1) / 2, 0, (dk.z0 + dk.z1) / 2));
   buildSteps(root, spec, ctx);
 
+  addStreetCollision(dio, spec);
+
   dio.floors.push({ id: 'paving', x0: b.x0, x1: b.x1, z0: spec.paving.z0, z1: spec.paving.z1, y: spec.paving.y, walkable: true });
   dio.floors.push({ id: 'tiles', ...pickRect(t), y: t.y, walkable: true });
   dio.floors.push({ id: 'steps', ...pickRect(spec.steps), y: spec.steps.yBottom, walkable: true });
@@ -59,8 +61,12 @@ export function buildStreet(spec: StreetSpec, offset: [number, number, number], 
   for (const o of spec.objects) {
     const inTiles = (o.x ?? 0) >= t.x0 && (o.x ?? 0) <= t.x1 && (o.z ?? 0) >= t.z0 && (o.z ?? 0) <= t.z1;
     buildObject(o, ctx, root, inTiles ? t.y : spec.paving.y);
+    const fp = footprint(o);
+    if (fp) dio.collision.addBlockCentered(o.id, fp.x, fp.z, fp.w, fp.d);
   }
 
+  dio.spawns = spec.spawns;
+  dio.triggers = spec.triggers;
   dio.bounds = { ...b };
   return dio;
 }
@@ -260,4 +266,40 @@ function buildTenant(root: THREE.Group, t: any, spec: StreetSpec, ctx: BuildCtx)
     const m = t.mat;
     root.add(box(mats.get('floorMat'), m.x1 - m.x0, 0.01, m.z1 - m.z0, (m.x0 + m.x1) / 2, groundY, (m.z0 + m.z1) / 2));
   }
+}
+
+/** 段の縁などの「越えられない線」の太さ */
+const EDGE = 0.02;
+
+/**
+ * 店の前の当たり判定（8章）。歩けるのは deck・steps・tiles・paving（車道は z が paving の手前の端より先へ出られない）。
+ * 入口の木の段は坂として扱い、z に応じて yBottom→yTop。
+ * デッキの縁のうち段がつながっていないところ（前の段のない部分と左右の端）と、段の左右の端からは降りられない
+ */
+function addStreetCollision(dio: Diorama, spec: StreetSpec) {
+  const c = dio.collision;
+  const dk = spec.deck;
+  const st = spec.steps;
+  const t = spec.tiles;
+  const p = spec.paving;
+  const b = spec.bounds;
+  c.addWalk('deck', dk, dk.y);
+  c.addWalk('steps', st, (_x: number, z: number) => {
+    const k = Math.min(1, Math.max(0, (st.z1 - z) / (st.z1 - st.z0)));
+    return st.yBottom + (st.yTop - st.yBottom) * k;
+  });
+  c.addWalk('tiles', t, t.y);
+  c.addWalk('paving', { x0: b.x0, x1: b.x1, z0: p.z0, z1: p.z1 }, p.y);
+
+  const edge = (id: string, x0: number, x1: number, z0: number, z1: number) =>
+    c.addBlock(id, { x0: x0 - EDGE / 2, x1: x1 + EDGE / 2, z0: z0 - EDGE / 2, z1: z1 + EDGE / 2 });
+  // デッキの前の、段のない部分
+  if (st.x0 > dk.x0) edge('deck:front-left', dk.x0, st.x0, dk.z1, dk.z1);
+  if (dk.x1 > st.x1) edge('deck:front-right', st.x1, dk.x1, dk.z1, dk.z1);
+  // デッキの左右の端
+  edge('deck:left', dk.x0, dk.x0, dk.z0, dk.z1);
+  edge('deck:right', dk.x1, dk.x1, dk.z0, dk.z1);
+  // 段の左右の端
+  edge('steps:left', st.x0, st.x0, st.z0, st.z1);
+  edge('steps:right', st.x1, st.x1, st.z0, st.z1);
 }

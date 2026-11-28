@@ -4,12 +4,23 @@ import { loadGameData } from './core/data';
 import { createRenderer } from './core/renderer';
 import { Lights } from './core/lights';
 import { CameraRig } from './core/cameraRig';
+import { Input } from './core/input';
 import { buildWorld, type DioramaId } from './world/build';
+import { Materials } from './world/materials';
+import { Player } from './player/player';
 import { createCheckView } from './ui/checkView';
 
 // 起動、読み込み、毎フレームの処理（3章）
 
 const DEG = Math.PI / 180;
+
+/** 確認用：箱庭ごとに、ボタンで移ったときの出現位置 */
+const CHECK_SPAWN: Record<DioramaId, string> = {
+  street: 'start',
+  floor1: 'fromStreet',
+  stairs: 'fromFloor1',
+  floor2: 'fromStairs',
+};
 
 async function start() {
   const container = document.getElementById('app')!;
@@ -22,23 +33,25 @@ async function start() {
 
   const lights = new Lights(scene, config);
   const rig = new CameraRig(config);
-
-  const world = buildWorld(data);
+  const mats = new Materials(palette);
+  const world = buildWorld(data, mats);
   for (const d of Object.values(world)) {
     d.root.visible = false;
     scene.add(d.root);
   }
 
-  // --- 2段目の確認用（4段目でプレイヤーとカメラ操作に置き換える）---
-  const params = new URLSearchParams(location.search);
-  let current = (params.get('view') as DioramaId) || (layout.start.diorama as DioramaId);
-  if (!(current in world)) current = 'street';
-  let pitchIndex = Number(params.get('pitch') ?? config.camera.defaultPitchIndex);
-  rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
-  if (params.has('yaw')) rig.yaw = Number(params.get('yaw')) * DEG;
-  let wholeView = params.get('near') !== '1';
+  const player = new Player(mats, config);
+  scene.add(player.root);
+  const input = new Input(container, config);
+  /** 開いているドア（5段目で開け閉めする。いまは全部閉まっている） */
+  const openDoors = new Set<string>();
 
-  const show = (id: DioramaId) => {
+  let current: DioramaId = layout.start.diorama as DioramaId;
+  let pitchIndex = config.camera.defaultPitchIndex;
+  rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
+
+  /** 箱庭を表示して、プレイヤーを spawn に置く */
+  const enter = (id: DioramaId, spawnName: string) => {
     current = id;
     for (const d of Object.values(world)) {
       d.root.visible = false;
@@ -54,36 +67,39 @@ async function start() {
       e.viewedFromStreet = true;
       shown.push(e);
     }
-    const b = dio.bounds;
-    const o = dio.root.position;
-    rig.target.set(o.x + (b.x0 + b.x1) / 2, o.y + 1.0, o.z + (b.z0 + b.z1) / 2);
-    rig.shortSideOverride = wholeView ? Math.max(b.x1 - b.x0, b.z1 - b.z0, 5) * 1.25 : params.has('zoom') ? Number(params.get('zoom')) : null;
-    onResize();
+    const sp = dio.spawns[spawnName];
+    player.place(sp.x, sp.z, sp.facing, dio.collision);
+    player.sync(dio.root.position);
     const box = new THREE.Box3();
     for (const s of shown) box.expandByObject(s.root);
     lights.fitShadowTo(box);
   };
 
-  createCheckView(
-    container,
-    {
-      select: show,
-      rotate: (dx) => {
-        rig.yaw -= dx * (config.controls as { yawDegPerPixel: number }).yawDegPerPixel * DEG;
+  const params = new URLSearchParams(location.search);
+  const startId = (params.get('view') as DioramaId) || current;
+  createCheckView((id) => enter(id, CHECK_SPAWN[id]), startId in world ? startId : current);
+  if (startId in world && startId !== current) enter(startId, CHECK_SPAWN[startId]);
+  else enter(current, layout.start.spawn);
+  if (params.has('yaw')) rig.yaw = Number(params.get('yaw')) * DEG;
+
+  // ?debug=1 のときだけ、確認用にゲームの中身を外から触れるようにする（11章のデバッグ表示で使う）
+  if (params.get('debug') === '1') {
+    (window as unknown as { __game: unknown }).__game = {
+      world,
+      player,
+      openDoors,
+      enter,
+      current: () => current,
+      /** 箱庭の座標で (dx, dz) の向きへ seconds 秒歩かせる */
+      walk(dx: number, dz: number, seconds: number) {
+        const dio = world[current];
+        const v = new THREE.Vector2(dx, dz);
+        for (let t = 0; t < seconds; t += 1 / 60) player.update(1 / 60, v, dio.collision, openDoors);
+        player.sync(dio.root.position);
+        return { x: player.x, y: player.y, z: player.z };
       },
-      pitch: (step) => {
-        const n = config.camera.pitchLevelsDeg.length;
-        pitchIndex = (pitchIndex + step + n) % n;
-        rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
-      },
-      zoom: () => {
-        wholeView = !wholeView;
-        show(current);
-      },
-    },
-    current,
-  );
-  // --- 確認用ここまで ---
+    };
+  }
 
   function onResize() {
     const w = container.clientWidth;
@@ -92,17 +108,43 @@ async function start() {
     rig.resize(w, h);
   }
   window.addEventListener('resize', onResize);
-  show(current);
+  onResize();
 
   // タブが裏に回ったら描画を止める（11章）
+  const clock = new THREE.Clock();
   document.addEventListener('visibilitychange', () => {
-    renderer.setAnimationLoop(document.visibilityState === 'visible' ? frame : null);
+    const visible = document.visibilityState === 'visible';
+    renderer.setAnimationLoop(visible ? frame : null);
+    if (visible) clock.getDelta();
   });
 
   const toCamera = new THREE.Vector3();
+  const moveDir = new THREE.Vector2();
   function frame() {
+    const dt = Math.min(clock.getDelta(), 0.1);
+    const dio = world[current];
+
+    // カメラの回転と角度（なめらかな切り替えと、追従の遅れは4段目で）
+    rig.yaw += input.takeYawDeg() * DEG;
+    const steps = input.takePitchSteps();
+    if (steps) {
+      const n = config.camera.pitchLevelsDeg.length;
+      pitchIndex = Math.max(0, Math.min(n - 1, pitchIndex + steps));
+      rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
+    }
+
+    // スティックを上に倒すと、画面の奥の方向へ歩く（カメラの yaw を基準にする）
+    const m = input.move();
+    const sy = Math.sin(rig.yaw);
+    const cy = Math.cos(rig.yaw);
+    // 画面の奥 = (-sin yaw, -cos yaw)、画面の右 = (cos yaw, -sin yaw)
+    moveDir.set(m.x * cy - m.y * sy, -m.x * sy - m.y * cy);
+    player.update(dt, moveDir, dio.collision, openDoors);
+    player.sync(dio.root.position);
+
+    rig.target.set(player.root.position.x, player.root.position.y + 1.0, player.root.position.z);
     rig.update();
-    toCamera.set(Math.sin(rig.yaw), 0, Math.cos(rig.yaw));
+    toCamera.set(sy, 0, cy);
     for (const d of Object.values(world)) {
       if (d.root.visible) d.updateWallHiding(toCamera, config.camera.wallHideDot);
     }

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import type { ExtraFloorSpec, ObjSpec, RoomSpec, Side, WallSpec } from '../core/data';
 import type { BuildCtx } from '../objects/context';
-import { buildObject } from '../objects';
+import { buildObject, footprint } from '../objects';
 import { Diorama, type FloorArea } from './diorama';
 import { box } from './shapes';
 import { buildStorefront } from './storefront';
-import { SLAB, TOL, WALL_T, dropTiny, lineNormal, subtract, wallBox, type Interval, type WallLine } from './walls';
+import { SLAB, TOL, WALL_T, dropTiny, lineNormal, subtract, solid, wallRect, type Interval, type WallLine } from './walls';
 
 // 1階・2階（四角い部屋＋部屋の外の床）を layout.json から組み立てる（6章）
 
@@ -58,11 +58,13 @@ export function buildRoom(id: string, spec: RoomSpec, offset: [number, number, n
   // ---- 床 ----
   dio.root.add(box(floorMat, w, SLAB, d, w / 2, -SLAB, d / 2));
   dio.floors.push({ id: 'room', x0: 0, x1: w, z0: 0, z1: d, y: 0, walkable: true });
+  dio.collision.addWalk('room', { x0: 0, x1: w, z0: 0, z1: d }, 0);
   for (const f of extras) {
     const r = rectOf(f);
     const y = f.y ?? 0;
     dio.root.add(box(floorMat, f.w, SLAB + y, f.d, f.x, -SLAB, f.z));
     dio.floors.push({ id: f.id, ...r, y, walkable: f.walkable !== false });
+    if (f.walkable !== false) dio.collision.addWalk(f.id, r, y);
     if (f.visualSteps) addVisualSteps(dio, f, ctx, opt);
   }
 
@@ -94,7 +96,12 @@ export function buildRoom(id: string, spec: RoomSpec, offset: [number, number, n
       if (o.type === 'door_prop') obj = snapToWall(o, o.wall as Side, w, d);
     }
     buildObject(obj, ctx, parent);
+    const fp = footprint(o);
+    if (fp) dio.collision.addBlockCentered(o.id, fp.x, fp.z, fp.w, fp.d);
   }
+
+  dio.spawns = spec.spawns;
+  dio.triggers = spec.triggers;
 
   dio.computeBounds();
   return dio;
@@ -132,21 +139,21 @@ function buildRoomWall(dio: Diorama, ws: WallSpec, l: WallLine, H: number, ctx: 
 
   for (const [a, b] of parts) {
     if (!special) {
-      g.add(wallBox(wallMat, l, a, b, -SLAB, H));
+      solid(dio, g, wallMat, l, a, b, -SLAB, H);
       continue;
     }
-    for (const [pa, pb] of dropTiny(subtract([[a, b]], special))) g.add(wallBox(wallMat, l, pa, pb, -SLAB, H));
+    for (const [pa, pb] of dropTiny(subtract([[a, b]], special))) solid(dio, g, wallMat, l, pa, pb, -SLAB, H);
     const s0 = Math.max(a, special[0]);
     const s1 = Math.min(b, special[1]);
     if (s1 - s0 <= 0) continue;
     if (ws.kind === 'window') {
       const sill: number = ws.sillHeight;
       const top: number = ws.glassTop;
-      g.add(wallBox(wallMat, l, s0, s1, -SLAB, sill));
-      g.add(wallBox(wallMat, l, s0, s1, top, H));
+      solid(dio, g, wallMat, l, s0, s1, -SLAB, sill);
+      solid(dio, g, wallMat, l, s0, s1, top, H);
     } else {
       const sfH = opt.storefrontHeight ?? H;
-      if (sfH < H) g.add(wallBox(wallMat, l, s0, s1, sfH, H));
+      if (sfH < H) solid(dio, g, wallMat, l, s0, s1, sfH, H);
     }
   }
 
@@ -165,6 +172,9 @@ function buildRoomWall(dio: Diorama, ws: WallSpec, l: WallLine, H: number, ctx: 
     group.position.z = l.line + (l.sign * WALL_T) / 2;
     g.add(group);
     dio.doors.push(door);
+    // ガラスは壁と同じでぶつかる。引き戸の部分は、閉まっているときだけ
+    dio.collision.addBlock('glass', wallRect(l, ws.door.x1, ws.glassTo));
+    dio.collision.addBlock(`door:${ws.door.id}`, wallRect(l, ws.glassFrom, ws.door.x1), ws.door.id);
   }
 }
 
@@ -241,7 +251,7 @@ function buildExtraFloorWalls(
       // 角の部分のすき間を埋めるため、床の角で終わる端は壁の厚さだけ伸ばす
       const aa = Math.abs(a - e.a) < 1e-6 ? a - WALL_T : a;
       const bb = Math.abs(b - e.b) < 1e-6 ? b + WALL_T : b;
-      g.add(wallBox(wallMat, e, aa, bb, y0, H));
+      solid(dio, g, wallMat, e, aa, bb, y0, H);
     }
   }
 }
@@ -261,6 +271,8 @@ function addVisualSteps(dio: Diorama, f: ExtraFloorSpec, ctx: BuildCtx, opt: Roo
     dio.root.add(box(tread, w, top, opt.stepRun, cx, 0, zFront - opt.stepRun / 2));
     dio.root.add(box(nosing, w, 0.015, 0.03, cx, top - 0.012, zFront - 0.012));
   }
+  // 見た目だけの段なので、上には乗れない（ぶつかる）
+  dio.collision.addBlock(`${f.id}:steps`, { x0: vs.x0, x1: vs.x1, z0: r.z0, z1: r.z0 + vs.count * opt.stepRun });
 }
 
 export type { FloorArea };

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { CollisionMap } from './collision';
+import type { SpawnSpec, TriggerSpec } from '../core/data';
 
 /** 消す／消さないを切り替える壁ひとつ分。付いている窓・ドア・door_prop も同じグループに入る */
 export interface WallPart {
@@ -35,6 +37,11 @@ export class Diorama {
   readonly walls: WallPart[] = [];
   readonly floors: FloorArea[] = [];
   readonly doors: DoorVisual[] = [];
+  /** 当たり判定（歩ける床とぶつかる物） */
+  readonly collision = new CollisionMap();
+  /** 出現位置と切り替え場所（layout.json の spawns・triggers） */
+  spawns: Record<string, SpawnSpec> = {};
+  triggers: TriggerSpec[] = [];
   /** 店の前のように、壁を消さない箱庭は false */
   hidesWalls = true;
   /** 見える範囲の目安（カメラの注視点を収める範囲。7章） */

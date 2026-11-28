@@ -14,8 +14,6 @@ export class CameraRig {
   pitch: number;
   /** 注視点からカメラまでの距離 */
   distance = 1;
-  /** 2段目の確認用：画面の短い辺に収める長さを一時的に変える（null なら config の値） */
-  shortSideOverride: number | null = null;
 
   constructor(private readonly config: Config) {
     const c = config.camera;
@@ -31,7 +29,7 @@ export class CameraRig {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     const halfFov = (this.camera.fov * DEG) / 2;
-    this.distance = (this.shortSideOverride ?? c.shortSideMeters) / 2 / (Math.tan(halfFov) * Math.min(1, aspect));
+    this.distance = c.shortSideMeters / 2 / (Math.tan(halfFov) * Math.min(1, aspect));
   }
 
   /** カメラの位置 ＝ 注視点 ＋ 距離 × (sin(yaw)·cos(pitch), sin(pitch), cos(yaw)·cos(pitch)) */

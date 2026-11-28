@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import type { StairsSpec } from '../core/data';
 import type { BuildCtx } from '../objects/context';
-import { buildObject, rawFrame } from '../objects';
+import { buildObject, footprint, rawFrame } from '../objects';
 import { bookLedges, handrail, landingShelf } from '../objects/stairProps';
 import { flyers, morningBoard } from '../objects/signs';
 import { Diorama } from './diorama';
 import { box } from './shapes';
-import { SLAB, WALL_T, wallBox, type WallLine } from './walls';
+import { SLAB, WALL_T, solid, type WallLine } from './walls';
 
 // 階段（9段＋踊り場＋6段）を layout.json から組み立てる（6章）
 
@@ -71,10 +71,14 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
   dio.floors.push({ id: 'landing', x0: landing.x0, x1: landing.x1, z0: landing.z0, z1: landing.z1, y: landingY, walkable: true });
   dio.floors.push({ id: 'upper', x0: upper.x0, x1: upper.x1, z0: upper.z0, z1: upper.z1, y: landingY, walkable: true });
 
+  // 段は見た目だけで、歩く面は坂（8章）
+  for (const r of [lower, landing, upper]) dio.collision.addWalk(r.id, r, surface);
+
   // 上り口と出口の床
   for (const f of spec.floors) {
     dio.root.add(box(floorMat, f.x1 - f.x0, f.y + SLAB, f.z1 - f.z0, (f.x0 + f.x1) / 2, -SLAB, (f.z0 + f.z1) / 2));
     dio.floors.push({ id: f.id, x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y: f.y, walkable: true });
+    dio.collision.addWalk(f.id, f, f.y);
     rects.push(f);
   }
 
@@ -102,7 +106,7 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
     }
     const nrm = l.axis === 'x' ? new THREE.Vector3(0, 0, l.sign) : new THREE.Vector3(l.sign, 0, 0);
     const g = dio.addWall(w.id, nrm);
-    g.add(wallBox(wallMat, l, a, b, -SLAB, w.height));
+    solid(dio, g, wallMat, l, a, b, -SLAB, w.height);
   }
   const ceiling = Math.max(...spec.walls.map((w) => w.height));
 
@@ -134,7 +138,12 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
       default:
         buildObject(o, sctx, parent);
     }
+    const fp = footprint(o);
+    if (fp) dio.collision.addBlockCentered(o.id, fp.x, fp.z, fp.w, fp.d);
   }
+
+  dio.spawns = spec.spawns;
+  dio.triggers = spec.triggers;
 
   dio.computeBounds();
   return dio;

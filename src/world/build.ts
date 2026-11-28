@@ -2,7 +2,7 @@ import type { GameData } from '../core/data';
 import type { BuildCtx } from '../objects/context';
 import { BookBatch } from './books';
 import type { Diorama } from './diorama';
-import { Materials } from './materials';
+import type { Materials } from './materials';
 import { buildRoom } from './room';
 import { buildStairs } from './stairs';
 import { buildStreet } from './street';
@@ -10,9 +10,9 @@ import { buildStreet } from './street';
 export type DioramaId = 'street' | 'floor1' | 'stairs' | 'floor2';
 
 /** 4つの箱庭をすべて組み立てる（11章：始める前に全部組み立てておく） */
-export function buildWorld(data: GameData): Record<DioramaId, Diorama> {
+export function buildWorld(data: GameData, mats: Materials): Record<DioramaId, Diorama> {
   const { config, palette, layout } = data;
-  const ctx: BuildCtx = { mats: new Materials(palette), books: new BookBatch(), palette, config };
+  const ctx: BuildCtx = { mats, books: new BookBatch(), palette, config };
   const off = config.worldOffsets;
   const L = layout.dioramas;
   const sf = L.street.building.storefront;

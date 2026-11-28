@@ -115,3 +115,21 @@ export function rawFrame(o: ObjSpec, parent: THREE.Object3D): Frame {
   parent.add(group);
   return { group, parent, W: 0, D: 0, H: 0, rng: seededRandom(o.id) };
 }
+
+/** 通れる物（当たり判定に入れない） */
+const PASSABLE = new Set(['area', 'floor_mat', 'staff_area']);
+
+/**
+ * 家具の床に接する範囲（x, z, w, d の四角。8章）。床に接しない小物（y があるもの）や壁に付ける物は null。
+ * 観葉植物は、階段の踊り場では y に踊り場の高さが入っているが、床に置く物なので入れる
+ */
+export function footprint(o: ObjSpec): { x: number; z: number; w: number; d: number } | null {
+  if (PASSABLE.has(o.type) || o.wall) return null;
+  if (o.y !== undefined && o.type !== 'plant_large') return null;
+  if (o.type === 'utility_pole') {
+    const r = o.radius ?? 0.15;
+    return { x: o.x ?? 0, z: o.z ?? 0, w: 2 * r, d: 2 * r };
+  }
+  if (o.w === undefined || o.d === undefined) return null;
+  return { x: o.x ?? 0, z: o.z ?? 0, w: o.w, d: o.d };
+}
