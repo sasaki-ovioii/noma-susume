@@ -1,0 +1,40 @@
+{
+  "camera": {
+    "fovDeg": 18,
+    "shortSideMeters": 9,
+    "defaultYawDeg": 45,
+    "pitchLevelsDeg": [25, 40, 55],
+    "defaultPitchIndex": 1,
+    "pitchChangeSec": 0.3,
+    "followLerp": 0.12,
+    "wallHideDot": 0.2,
+    "streetYawLimitDeg": 80
+  },
+  "controls": {
+    "stickAreaRatio": 0.5,
+    "stickRadiusPx": 56,
+    "deadZone": 0.1,
+    "walkSpeed": 1.8,
+    "turnSpeedRad": 12,
+    "yawDegPerPixel": 0.35,
+    "pitchSwipePx": 48,
+    "playerRadius": 0.22
+  },
+  "interact": { "radius": 1.2, "buttonWidthPx": 132, "buttonHeightPx": 48, "pcKey": "E" },
+  "door": { "openSec": 0.6, "initial": "closed" },
+  "transition": { "fadeOutSec": 0.2, "fadeInSec": 0.3, "cooldownSec": 0.5 },
+  "lookAround": {
+    "toFirstPersonSec": 0.7, "sweepSec": 2.0, "backSec": 0.7,
+    "eyeHeight": 1.5, "fovDeg": 60, "startLeftDeg": 70, "endRightDeg": 40
+  },
+  "showcase": { "season": "winter" },
+  "lighting": {
+    "hemiSky": "#FFF1DC", "hemiGround": "#CFC6B8", "hemiIntensity": 0.9,
+    "sunColor": "#FFE7C2", "sunIntensity": 1.15, "sunDir": [0.5, -1, 0.35]
+  },
+  "graphics": {
+    "shadows": true, "shadowMapSize": 1024, "maxPixelRatio": 2,
+    "lowFpsThreshold": 28, "lowFpsWindowSec": 3
+  },
+  "worldOffsets": { "street": [0, 0, 0], "floor1": [0, 0.8, -4.59], "stairs": [80, 0, 0], "floor2": [120, 0, 0] }
+}

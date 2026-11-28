@@ -1,0 +1,13 @@
+# 依存パッケージとビルド結果（作り直せるので記録しない）
+node_modules/
+dist/
+.vite/
+
+# macOS が勝手に作るファイル
+.DS_Store
+
+# ログと環境ごとの設定
+*.log
+npm-debug.log*
+.env
+.env.*
