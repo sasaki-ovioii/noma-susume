@@ -21,12 +21,12 @@
           {"x0": 8.44, "x1": 8.74}
         ],
         "storefront": {
-          "x0": 0.08,
-          "x1": 4.5,
+          "x0": 0.28,
+          "x1": 4.7,
           "y0": 0.8,
           "y1": 3.3,
-          "door": {"id": "mainDoor", "x0": 0.08, "x1": 2.08, "kind": "sliding", "slidesTo": "right", "note": "左の1枚（開く方）は右の1枚より少し狭い（仮）"},
-          "fixedPane": {"x0": 2.08, "x1": 4.5},
+          "door": {"id": "mainDoor", "x0": 0.28, "x1": 2.28, "kind": "sliding", "slidesTo": "right", "note": "左の1枚（開く方）は右の1枚より少し狭い（仮）"},
+          "fixedPane": {"x0": 2.28, "x1": 4.7},
           "glassText": {"pane": "fixed", "text": "open"}
         },
         "awning": {"x0": 0.0, "x1": 8.44, "yTop": 3.55, "yFront": 3.15, "depth": 1.1},
@@ -40,9 +40,9 @@
         },
         "floor2Window": {"x0": 0.3, "x1": 8.14, "y0": 4.4, "y1": 5.9, "panes": 6, "curtain": "curtainSheer"},
         "floor1Y": 0.8,
-        "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く。1階の右の壁（厚さ0.12m）のすぐ右から", "x0": 4.62, "x1": 8.44, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 5.08, "x1": 6.48, "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 5.28, "x1": 6.28, "z0": 0.1, "z1": 0.7}}
+        "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く。1階の右の壁（厚さ0.12m）のすぐ右から", "x0": 5.02, "x1": 8.44, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 5.92, "x1": 7.32, "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 6.12, "x1": 7.12, "z0": 0.1, "z1": 0.7}}
       },
-      "deck": {"x0": 0.0, "x1": 4.5, "z0": 0.0, "z1": 1.2, "y": 0.8},
+      "deck": {"x0": 0.0, "x1": 4.7, "z0": 0.0, "z1": 1.2, "y": 0.8},
       "steps": {
         "x0": 0.1,
         "x1": 2.3,
@@ -68,42 +68,42 @@
         {"id": "sw_bike1", "type": "bike", "label": "自転車", "x": 5.6, "z": 2.9, "facing": 0},
         {"id": "sw_bike2", "type": "bike", "label": "自転車", "x": 6.4, "z": 2.9, "facing": 0}
       ],
-      "spawns": {"start": {"x": 1.2, "z": 4.8, "facing": 0}, "fromFloor1": {"x": 1.08, "z": 0.6, "facing": 180}},
+      "spawns": {"start": {"x": 1.2, "z": 4.8, "facing": 0}, "fromFloor1": {"x": 1.28, "z": 0.6, "facing": 180}},
       "triggers": [
-        {"id": "t_sw_in", "to": "floor1", "spawn": "fromStreet", "x": 1.08, "z": 0.12, "w": 1.8, "d": 0.24, "needsDoorOpen": "mainDoor"}
+        {"id": "t_sw_in", "to": "floor1", "spawn": "fromStreet", "x": 1.28, "z": 0.12, "w": 1.8, "d": 0.24, "needsDoorOpen": "mainDoor"}
       ],
       "interactables": [
-        {"id": "mainDoor", "kind": "door", "x": 1.08, "z": 0.0, "radius": 1.2, "labelOpen": "ドアを開ける", "labelClose": "ドアを閉める"}
+        {"id": "mainDoor", "kind": "door", "x": 1.28, "z": 0.0, "radius": 1.2, "labelOpen": "ドアを開ける", "labelClose": "ドアを閉める"}
       ],
       "bounds": {"x0": -5.3, "x1": 13.34, "z0": 0.0, "z1": 6.0},
       "showsDiorama": {"id": "floor1", "note": "店の前にいるあいだ、1階の箱庭も描いて、ガラス越しに中が見えるようにする"}
     },
     "floor1": {
       "name": "1階",
-      "note": "nomaは建物の1階の左半分。幅はおよそガラス戸の幅（4.50mは仮）。左の壁からガラス戸まで0.08m（5〜10cm）",
-      "size": {"w": 4.5, "d": 4.59},
+      "note": "nomaは建物の1階の左半分。左の壁からガラス戸まで0.28m、ガラス戸の右端から右の壁まで0.20m（どれも仮）",
+      "size": {"w": 4.9, "d": 4.59},
       "wallHeight": 2.7,
       "walls": [
-        {"side": "north", "openings": [{"x0": 0.0, "x1": 1.0, "note": "階段の上り口（左の壁から、いちばん左の古本棚まで。幅は階段と同じ1.0m）"}]},
+        {"side": "north", "openings": [{"x0": 0.0, "x1": 1.825, "note": "階段の上り口（左の壁から、いちばん左の古本棚まで）"}]},
         {"side": "east", "openings": []},
-        {"side": "south", "kind": "storefront", "glassFrom": 0.08, "glassTo": 4.5, "door": {"id": "mainDoor", "x0": 0.08, "x1": 2.08, "kind": "sliding", "slidesTo": "right", "note": "左の1枚が右へスライドする手動の引き戸"}, "hiddenFromStreet": true},
+        {"side": "south", "kind": "storefront", "glassFrom": 0.28, "glassTo": 4.7, "door": {"id": "mainDoor", "x0": 0.28, "x1": 2.28, "kind": "sliding", "slidesTo": "right", "note": "左の1枚が右へスライドする手動の引き戸"}, "hiddenFromStreet": true},
         {"side": "west", "openings": []}
       ],
       "extraFloors": [
-        {"id": "f1_stairfoot", "label": "階段の上り口", "x": 0.5, "z": -0.81, "w": 1.0, "d": 1.63, "visualSteps": {"x0": 0.0, "x1": 1.0, "count": 3, "dir": "north", "note": "上り口の幅いっぱいの、奥の端に見た目だけの3段"}}
+        {"id": "f1_stairfoot", "label": "階段の上り口", "x": 0.9125, "z": -0.81, "w": 1.825, "d": 1.63, "visualSteps": {"x0": 0.0, "x1": 1.825, "count": 3, "dir": "north", "note": "上り口の幅いっぱいの、奥の端に見た目だけの3段"}}
       ],
       "objects": [
-        {"id": "f1_used1", "type": "used_book_shelf", "label": "古本棚（階段のすぐ右）", "x": 1.875, "z": 0.37, "w": 1.75, "d": 0.75, "h": 1.2, "facing": 180, "showpiece": true, "topProps": ["plaque", "frame", "paper_stand"]},
-        {"id": "f1_used2", "type": "used_book_shelf", "label": "古本棚", "x": 3.625, "z": 0.37, "w": 1.75, "d": 0.75, "h": 1.2, "facing": 180, "showpiece": true},
-        {"id": "f1_used3", "type": "used_book_shelf", "label": "古本棚（右の壁。右端がガラス戸の端とそろう）", "x": 4.125, "z": 1.625, "w": 0.75, "d": 1.75, "h": 1.2, "facing": 270, "showpiece": true},
-        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする）", "x": 3.29, "z": 4.085, "w": 2.42, "d": 1.01, "h": 0.45, "facing": 0},
-        {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.08, "z": 4.3, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
+        {"id": "f1_used1", "type": "used_book_shelf", "label": "古本棚（階段のすぐ右）", "x": 2.48125, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true, "topProps": ["plaque", "frame", "paper_stand"]},
+        {"id": "f1_used2", "type": "used_book_shelf", "label": "古本棚（右の奥の隅は、右の壁の古本棚の奥行き分だけ空ける）", "x": 3.79375, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true},
+        {"id": "f1_used3", "type": "used_book_shelf", "label": "古本棚（右の壁。奥の古本棚の手前から）", "x": 4.675, "z": 1.10625, "w": 0.45, "d": 1.3125, "h": 1.2, "facing": 270, "showpiece": true},
+        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする）", "x": 3.127, "z": 4.085, "w": 1.694, "d": 1.01, "h": 0.45, "facing": 0},
+        {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.28, "z": 4.3, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
         {"id": "f1_guide", "type": "usage_guide", "label": "使い方ガイド（入ってすぐ左の壁）", "x": 0.01, "z": 3.3, "y": 1.5, "w": 0.6, "h": 0.8, "facing": 90}
       ],
-      "spawns": {"fromStreet": {"x": 1.08, "z": 3.89, "facing": 0}, "fromStairs": {"x": 0.5, "z": 0.6, "facing": 180}},
+      "spawns": {"fromStreet": {"x": 1.28, "z": 3.89, "facing": 0}, "fromStairs": {"x": 0.9125, "z": 0.6, "facing": 180}},
       "triggers": [
-        {"id": "t_f1_out", "to": "street", "spawn": "fromFloor1", "x": 1.08, "z": 4.69, "w": 1.8, "d": 0.4, "needsDoorOpen": "mainDoor"},
-        {"id": "t_f1_up", "to": "stairs", "spawn": "fromFloor1", "x": 0.5, "z": -0.6, "w": 1.0, "d": 0.8}
+        {"id": "t_f1_out", "to": "street", "spawn": "fromFloor1", "x": 1.28, "z": 4.69, "w": 1.8, "d": 0.4, "needsDoorOpen": "mainDoor"},
+        {"id": "t_f1_up", "to": "stairs", "spawn": "fromFloor1", "x": 0.9125, "z": -0.6, "w": 1.825, "d": 0.8}
       ]
     },
     "stairs": {
