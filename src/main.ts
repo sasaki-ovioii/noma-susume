@@ -47,8 +47,15 @@ async function start() {
   const openDoors = new Set<string>();
 
   let current: DioramaId = layout.start.diorama as DioramaId;
-  let pitchIndex = config.camera.defaultPitchIndex;
-  rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
+
+  /** 注視点を収める範囲（今いる箱庭の床の範囲。ワールドの座標） */
+  const targetBounds = (id: DioramaId) => {
+    const d = world[id];
+    const o = d.root.position;
+    return { x0: d.bounds.x0 + o.x, x1: d.bounds.x1 + o.x, z0: d.bounds.z0 + o.z, z1: d.bounds.z1 + o.z };
+  };
+  const goal = new THREE.Vector3();
+  const playerGoal = () => goal.set(player.root.position.x, player.root.position.y + 1.0, player.root.position.z);
 
   /** 箱庭を表示して、プレイヤーを spawn に置く */
   const enter = (id: DioramaId, spawnName: string) => {
@@ -70,6 +77,9 @@ async function start() {
     const sp = dio.spawns[spawnName];
     player.place(sp.x, sp.z, sp.facing, dio.collision);
     player.sync(dio.root.position);
+    // 店の前では、建物の正面が見えるように左右の回転を制限する（7章）
+    rig.setYawLimit(id === 'street' ? config.camera.streetYawLimitDeg * DEG : null);
+    rig.snapTo(playerGoal(), targetBounds(id));
     const box = new THREE.Box3();
     for (const s of shown) box.expandByObject(s.root);
     lights.fitShadowTo(box);
@@ -80,13 +90,14 @@ async function start() {
   createCheckView((id) => enter(id, CHECK_SPAWN[id]), startId in world ? startId : current);
   if (startId in world && startId !== current) enter(startId, CHECK_SPAWN[startId]);
   else enter(current, layout.start.spawn);
-  if (params.has('yaw')) rig.yaw = Number(params.get('yaw')) * DEG;
+  if (params.has('yaw')) rig.rotate(Number(params.get('yaw')) - rig.yaw / DEG);
 
   // ?debug=1 のときだけ、確認用にゲームの中身を外から触れるようにする（11章のデバッグ表示で使う）
   if (params.get('debug') === '1') {
     (window as unknown as { __game: unknown }).__game = {
       world,
       player,
+      rig,
       openDoors,
       enter,
       current: () => current,
@@ -124,14 +135,10 @@ async function start() {
     const dt = Math.min(clock.getDelta(), 0.1);
     const dio = world[current];
 
-    // カメラの回転と角度（なめらかな切り替えと、追従の遅れは4段目で）
-    rig.yaw += input.takeYawDeg() * DEG;
+    // カメラの左右の回転と、縦の角度（7章）
+    rig.rotate(input.takeYawDeg());
     const steps = input.takePitchSteps();
-    if (steps) {
-      const n = config.camera.pitchLevelsDeg.length;
-      pitchIndex = Math.max(0, Math.min(n - 1, pitchIndex + steps));
-      rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
-    }
+    if (steps) rig.changePitch(steps);
 
     // スティックを上に倒すと、画面の奥の方向へ歩く（カメラの yaw を基準にする）
     const m = input.move();
@@ -142,9 +149,9 @@ async function start() {
     player.update(dt, moveDir, dio.collision, openDoors);
     player.sync(dio.root.position);
 
-    rig.target.set(player.root.position.x, player.root.position.y + 1.0, player.root.position.z);
-    rig.update();
-    toCamera.set(sy, 0, cy);
+    rig.update(dt, playerGoal(), targetBounds(current));
+    // 手前の壁を消す（ドールハウス式。7章）
+    rig.toCamera(toCamera);
     for (const d of Object.values(world)) {
       if (d.root.visible) d.updateWallHiding(toCamera, config.camera.wallHideDot);
     }
