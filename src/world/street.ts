@@ -172,6 +172,9 @@ function buildBuilding(dio: Diorama, spec: StreetSpec, ctx: BuildCtx) {
   group.position.set(0, sf.y0, fzc);
   root.add(group);
   dio.doors.push(door);
+  // 開いているときだけ歩ける戸口
+  dio.collision.addWalk(`doorway:${sf.door.id}`, { x0: sf.door.x0, x1: sf.door.x1, z0: fz - 0.45, z1: fz }, sf.y0, sf.door.id);
+  for (const it of spec.interactables ?? []) if (it.kind === 'door') dio.doorSpots.push({ id: it.id, x: it.x, z: it.z });
 
   // 日よけ（布の板を手前へ下げて傾ける）
   const aw = bd.awning;

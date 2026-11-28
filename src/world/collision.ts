@@ -9,10 +9,11 @@ export interface Rect {
   z1: number;
 }
 
-/** 歩ける床。y は床の高さ（階段や入口の段のように、位置で変わるものは関数） */
+/** 歩ける床。y は床の高さ（階段や入口の段のように、位置で変わるものは関数）。door があるものは、そのドアが開いているときだけ歩ける（戸口） */
 export interface WalkArea extends Rect {
   id: string;
   y: number | ((x: number, z: number) => number);
+  door?: string;
 }
 
 /** ぶつかる物。door があるものは、そのドアが閉まっているときだけぶつかる */
@@ -21,13 +22,15 @@ export interface Block extends Rect {
   door?: string;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 export class CollisionMap {
   /** 先に入れたものほど優先して床の高さに使う（デッキはタイルより先） */
   readonly walk: WalkArea[] = [];
   readonly blocks: Block[] = [];
 
-  addWalk(id: string, r: Rect, y: WalkArea['y']) {
-    this.walk.push({ id, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y });
+  addWalk(id: string, r: Rect, y: WalkArea['y'], door?: string) {
+    this.walk.push({ id, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, y, door });
   }
 
   addBlock(id: string, r: Rect, door?: string) {
@@ -39,13 +42,13 @@ export class CollisionMap {
     this.addBlock(id, { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   }
 
-  private walkAt(x: number, z: number): WalkArea | undefined {
-    return this.walk.find((a) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1);
+  private walkAt(x: number, z: number, openDoors: ReadonlySet<string> = NONE): WalkArea | undefined {
+    return this.walk.find((a) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1 && (!a.door || openDoors.has(a.door)));
   }
 
   /** その位置の床の高さ。歩ける床の外なら null */
-  groundY(x: number, z: number): number | null {
-    const a = this.walkAt(x, z);
+  groundY(x: number, z: number, openDoors: ReadonlySet<string> = NONE): number | null {
+    const a = this.walkAt(x, z, openDoors);
     if (!a) return null;
     return typeof a.y === 'number' ? a.y : a.y(x, z);
   }
@@ -53,7 +56,8 @@ export class CollisionMap {
   /** 半径 r の円をそこに置けるか（床の外にはみ出さず、ぶつかる物に重ならない） */
   canStand(x: number, z: number, r: number, openDoors: ReadonlySet<string>): boolean {
     // 床：中心と、上下左右に r だけ離れた4点が、どれも歩ける床の上にあること
-    if (!this.walkAt(x, z) || !this.walkAt(x + r, z) || !this.walkAt(x - r, z) || !this.walkAt(x, z + r) || !this.walkAt(x, z - r)) {
+    const o = openDoors;
+    if (!this.walkAt(x, z, o) || !this.walkAt(x + r, z, o) || !this.walkAt(x - r, z, o) || !this.walkAt(x, z + r, o) || !this.walkAt(x, z - r, o)) {
       return false;
     }
     for (const b of this.blocks) {

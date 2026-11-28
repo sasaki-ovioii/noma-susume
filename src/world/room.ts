@@ -19,6 +19,8 @@ export interface RoomOptions {
   stepRun: number;
 }
 
+/** 開いたドアの戸口として歩ける奥行き */
+const DOORWAY = 0.45;
 /** 窓枠・カーテンの寸法（書かれていないので、見た目で決めた値） */
 const WIN_FRAME = 0.05;
 const DRAPE_T = 0.08;
@@ -176,6 +178,9 @@ function buildRoomWall(dio: Diorama, ws: WallSpec, l: WallLine, H: number, ctx: 
     // ガラスは壁と同じでぶつかる。引き戸の部分は、閉まっているときだけ
     dio.collision.addBlock('glass', wallRect(l, ws.door.x1, ws.glassTo));
     dio.collision.addBlock(`door:${ws.door.id}`, wallRect(l, ws.glassFrom, ws.door.x1), ws.door.id);
+    // 開いているときだけ歩ける戸口（ドアの外側まで。切り替え場所に届くように）
+    dio.collision.addWalk(`doorway:${ws.door.id}`, { x0: ws.door.x0, x1: ws.door.x1, z0: l.line, z1: l.line + l.sign * DOORWAY }, 0, ws.door.id);
+    dio.doorSpots.push({ id: ws.door.id, x: (ws.door.x0 + ws.door.x1) / 2, z: l.line });
   }
 }
 

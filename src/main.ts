@@ -5,17 +5,21 @@ import { createRenderer } from './core/renderer';
 import { Lights } from './core/lights';
 import { CameraRig } from './core/cameraRig';
 import { Input } from './core/input';
+import { Doors } from './core/doors';
+import { Switcher, type SwitchRequest } from './core/switcher';
+import { LookAround } from './core/lookAround';
 import { buildWorld, type DioramaId } from './world/build';
 import { Materials } from './world/materials';
 import { Player } from './player/player';
-import { createCheckView } from './ui/checkView';
+import { Fade } from './ui/fade';
+import { DoorButton } from './ui/doorButton';
 
 // 起動、読み込み、毎フレームの処理（3章）
 
 const DEG = Math.PI / 180;
 
-/** 確認用：箱庭ごとに、ボタンで移ったときの出現位置 */
-const CHECK_SPAWN: Record<DioramaId, string> = {
+/** ?debug=1&view=… で始めるときの出現位置（確認用） */
+const DEBUG_SPAWN: Record<DioramaId, string> = {
   street: 'start',
   floor1: 'fromStreet',
   stairs: 'fromFloor1',
@@ -26,6 +30,8 @@ async function start() {
   const container = document.getElementById('app')!;
   const data = await loadGameData();
   const { config, palette, layout } = data;
+  const params = new URLSearchParams(location.search);
+  const debug = params.get('debug') === '1';
 
   const renderer = createRenderer(container, config, palette);
   const scene = new THREE.Scene();
@@ -43,8 +49,19 @@ async function start() {
   const player = new Player(mats, config);
   scene.add(player.root);
   const input = new Input(container, config);
-  /** 開いているドア（5段目で開け閉めする。いまは全部閉まっている） */
-  const openDoors = new Set<string>();
+  const doors = new Doors(config, Object.values(world));
+  const switcher = new Switcher(config, new Fade(palette.background));
+  const look = new LookAround(config, rig);
+  /** 一度流れた演出（そのプレイ中は二度と流さない。記録は保存しない） */
+  const playedEvents = new Set<string>();
+
+  const interact = config.interact as { radius: number; buttonWidthPx: number; buttonHeightPx: number; pcKey: string };
+  const doorButton = new DoorButton(interact.buttonWidthPx, interact.buttonHeightPx);
+  /** ドアのボタンの文字（店の前の interactables から） */
+  const doorLabels = new Map<string, { open: string; close: string }>();
+  for (const it of layout.dioramas.street.interactables ?? []) {
+    if (it.kind === 'door') doorLabels.set(it.id, { open: it.labelOpen, close: it.labelClose });
+  }
 
   let current: DioramaId = layout.start.diorama as DioramaId;
 
@@ -57,7 +74,7 @@ async function start() {
   const goal = new THREE.Vector3();
   const playerGoal = () => goal.set(player.root.position.x, player.root.position.y + 1.0, player.root.position.z);
 
-  /** 箱庭を表示して、プレイヤーを spawn に置く */
+  /** 箱庭を表示して、プレイヤーを spawn に置く（9章の切り替えの 2〜3） */
   const enter = (id: DioramaId, spawnName: string) => {
     current = id;
     for (const d of Object.values(world)) {
@@ -67,6 +84,7 @@ async function start() {
     const dio = world[id];
     dio.root.visible = true;
     const shown = [dio];
+    // 店の前にいるあいだは、1階の箱庭も表示する（ガラス越しに中が見える）
     const extra = id === 'street' ? layout.dioramas.street.showsDiorama?.id : undefined;
     if (extra && extra in world) {
       const e = world[extra as DioramaId];
@@ -77,38 +95,68 @@ async function start() {
     const sp = dio.spawns[spawnName];
     player.place(sp.x, sp.z, sp.facing, dio.collision);
     player.sync(dio.root.position);
-    // 店の前では、建物の正面が見えるように左右の回転を制限する（7章）
+    // yaw と pitch はそのまま引き継ぐ。店の前に戻るときは、制限の範囲に収める（7章）
     rig.setYawLimit(id === 'street' ? config.camera.streetYawLimitDeg * DEG : null);
+    // カメラの注視点も、追従の遅れなしですぐプレイヤーに合わせる
     rig.snapTo(playerGoal(), targetBounds(id));
     const box = new THREE.Box3();
     for (const s of shown) box.expandByObject(s.root);
     lights.fitShadowTo(box);
   };
 
-  const params = new URLSearchParams(location.search);
-  const startId = (params.get('view') as DioramaId) || current;
-  createCheckView((id) => enter(id, CHECK_SPAWN[id]), startId in world ? startId : current);
-  if (startId in world && startId !== current) enter(startId, CHECK_SPAWN[startId]);
+  switcher.onSwitch = (r: SwitchRequest) => enter(r.to as DioramaId, r.spawn);
+  switcher.onFadeInStart = (r: SwitchRequest) => {
+    // 初めて2階に上がったときだけ、フェードインと同時に見回しの演出を始める
+    if (r.event === 'lookAround' && !playedEvents.has(r.event)) {
+      playedEvents.add(r.event);
+      const sp = world[r.to as DioramaId].spawns[r.spawn];
+      look.start(player.root.position, sp.facing);
+      player.root.visible = false;
+    }
+  };
+
+  /** 近くにあるドア（中心から interact.radius 以内） */
+  const nearDoor = () => {
+    const dio = world[current];
+    return dio.doorSpots.find((s) => Math.hypot(player.x - s.x, player.z - s.z) <= interact.radius) ?? null;
+  };
+  const pressDoor = () => {
+    if (switcher.busy || look.running) return;
+    const d = nearDoor();
+    if (d) doors.toggle(d.id);
+  };
+  doorButton.onPress = pressDoor;
+  const pcKey = `Key${interact.pcKey.toUpperCase()}`;
+  window.addEventListener('keydown', (e) => {
+    if (e.code === pcKey && !e.repeat) pressDoor();
+  });
+
+  const startView = debug ? (params.get('view') as DioramaId | null) : null;
+  if (startView && startView in world) enter(startView, DEBUG_SPAWN[startView]);
   else enter(current, layout.start.spawn);
-  if (params.has('yaw')) rig.rotate(Number(params.get('yaw')) - rig.yaw / DEG);
+  if (debug && params.has('yaw')) rig.rotate(Number(params.get('yaw')) - rig.yaw / DEG);
 
   // ?debug=1 のときだけ、確認用にゲームの中身を外から触れるようにする（11章のデバッグ表示で使う）
-  if (params.get('debug') === '1') {
+  if (debug) {
     (window as unknown as { __game: unknown }).__game = {
       world,
       player,
       rig,
-      openDoors,
+      doors,
+      switcher,
+      look,
       enter,
       current: () => current,
-      /** 箱庭の座標で (dx, dz) の向きへ seconds 秒歩かせる */
+      /** 箱庭の座標で (dx, dz) の向きへ seconds 秒歩かせる（切り替えは起こさない） */
       walk(dx: number, dz: number, seconds: number) {
         const dio = world[current];
         const v = new THREE.Vector2(dx, dz);
-        for (let t = 0; t < seconds; t += 1 / 60) player.update(1 / 60, v, dio.collision, openDoors);
+        for (let t = 0; t < seconds; t += 1 / 60) player.update(1 / 60, v, dio.collision, doors.open);
         player.sync(dio.root.position);
         return { x: player.x, y: player.y, z: player.z };
       },
+      /** 歩きながら毎フレームの処理も進める（切り替えも起こる） */
+      hold: { x: 0, y: 0 },
     };
   }
 
@@ -131,9 +179,15 @@ async function start() {
 
   const toCamera = new THREE.Vector3();
   const moveDir = new THREE.Vector2();
+  const debugHold = debug ? (window as unknown as { __game: { hold: { x: number; y: number } } }).__game.hold : null;
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
+    switcher.update(dt);
+    doors.update(dt);
     const dio = world[current];
+
+    // 切り替えと演出のあいだは、操作を受け付けない
+    input.enabled = !switcher.busy && !look.running;
 
     // カメラの左右の回転と、縦の角度（7章）
     rig.rotate(input.takeYawDeg());
@@ -142,18 +196,46 @@ async function start() {
 
     // スティックを上に倒すと、画面の奥の方向へ歩く（カメラの yaw を基準にする）
     const m = input.move();
+    if (debugHold && input.enabled && (debugHold.x || debugHold.y)) {
+      m.x = debugHold.x;
+      m.y = debugHold.y;
+    }
     const sy = Math.sin(rig.yaw);
     const cy = Math.cos(rig.yaw);
     // 画面の奥 = (-sin yaw, -cos yaw)、画面の右 = (cos yaw, -sin yaw)
     moveDir.set(m.x * cy - m.y * sy, -m.x * sy - m.y * cy);
-    player.update(dt, moveDir, dio.collision, openDoors);
+    player.update(dt, moveDir, dio.collision, doors.open);
     player.sync(dio.root.position);
 
-    rig.update(dt, playerGoal(), targetBounds(current));
-    // 手前の壁を消す（ドールハウス式。7章）
-    rig.toCamera(toCamera);
+    // 切り替え場所に入ったら、次の箱庭へ（9章）
+    if (switcher.ready && !look.running) {
+      for (const t of dio.triggers) {
+        const inside = Math.abs(player.x - t.x) <= t.w / 2 && Math.abs(player.z - t.z) <= t.d / 2;
+        if (!inside) continue;
+        if (t.needsDoorOpen && !doors.isOpen(t.needsDoorOpen)) continue;
+        switcher.request({ to: t.to, spawn: t.spawn, event: t.firstTimeEvent });
+        break;
+      }
+    }
+
+    // 入口のドアのボタン（近づくと出る。開いていれば「閉める」）
+    const near = !switcher.busy && !look.running ? nearDoor() : null;
+    if (near) {
+      const lb = doorLabels.get(near.id);
+      doorButton.show(doors.isOpen(near.id) ? (lb?.close ?? '閉める') : (lb?.open ?? '開ける'), doors.isMoving(near.id));
+    } else doorButton.show(null);
+
+    // カメラ。見回しの演出のあいだは、演出がカメラを動かす
+    if (look.running) {
+      if (!look.update(dt)) player.root.visible = true;
+    } else {
+      rig.update(dt, playerGoal(), targetBounds(current));
+    }
+
+    // 手前の壁を消す（ドールハウス式。7章）。一人称の間は止めて、4つの壁をすべて表示する（9章）
+    const toCam = look.showAllWalls ? null : rig.toCamera(toCamera);
     for (const d of Object.values(world)) {
-      if (d.root.visible) d.updateWallHiding(toCamera, config.camera.wallHideDot);
+      if (d.root.visible) d.updateWallHiding(toCam, config.camera.wallHideDot);
     }
     renderer.render(scene, rig.camera);
   }

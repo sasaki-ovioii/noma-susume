@@ -96,7 +96,7 @@ export class Player {
       moved = Math.hypot(p.x - this.x, p.z - this.z);
       this.x = p.x;
       this.z = p.z;
-      this.groundY = ground.groundY(this.x, this.z) ?? this.groundY;
+      this.groundY = ground.groundY(this.x, this.z, openDoors) ?? this.groundY;
       // 歩いている方向へ、なめらかに体を向ける（1秒あたり turnSpeedRad まで）
       const target = Math.atan2(dir.x, dir.y);
       let diff = target - this.heading;

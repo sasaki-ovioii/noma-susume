@@ -37,6 +37,8 @@ export class Diorama {
   readonly walls: WallPart[] = [];
   readonly floors: FloorArea[] = [];
   readonly doors: DoorVisual[] = [];
+  /** ドアの中心（近づくと開け閉めのボタンが出る。8章） */
+  readonly doorSpots: { id: string; x: number; z: number }[] = [];
   /** 当たり判定（歩ける床とぶつかる物） */
   readonly collision = new CollisionMap();
   /** 出現位置と切り替え場所（layout.json の spawns・triggers） */
