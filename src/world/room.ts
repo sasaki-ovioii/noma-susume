@@ -5,7 +5,7 @@ import { buildObject, footprint } from '../objects';
 import { Diorama, type FloorArea } from './diorama';
 import { box } from './shapes';
 import { buildStorefront } from './storefront';
-import { SLAB, TOL, WALL_T, dropTiny, lineNormal, subtract, solid, wallRect, type Interval, type WallLine } from './walls';
+import { SLAB, TOL, WALL_T, dropTiny, lineNormal, subtract, solid, wallBox, wallRect, type Interval, type WallLine } from './walls';
 
 // 1階・2階（四角い部屋＋部屋の外の床）を layout.json から組み立てる（6章）
 
@@ -66,6 +66,7 @@ export function buildRoom(id: string, spec: RoomSpec, offset: [number, number, n
     dio.floors.push({ id: f.id, ...r, y, walkable: f.walkable !== false });
     if (f.walkable !== false) dio.collision.addWalk(f.id, r, y);
     if (f.visualSteps) addVisualSteps(dio, f, ctx, opt);
+    if (f.stairsDown) addStairsDown(dio, f, ctx, opt, H);
   }
 
   // ---- 部屋の4辺の壁 ----
@@ -225,6 +226,8 @@ function buildExtraFloorWalls(
 ) {
   const walkable = f.walkable !== false;
   for (const e of edgesOf(f)) {
+    // 下っていく階段がつながる辺には壁を立てない
+    if (f.stairsDown?.edge === e.side) continue;
     let parts: Interval[] = [[e.a, e.b]];
     // 部屋に接している部分（部屋の壁が受け持つ）
     const roomSpan: Interval = e.axis === 'x' ? [0, size.w] : [0, size.d];
@@ -273,6 +276,45 @@ function addVisualSteps(dio: Diorama, f: ExtraFloorSpec, ctx: BuildCtx, opt: Roo
   }
   // 見た目だけの段なので、上には乗れない（ぶつかる）
   dio.collision.addBlock(`${f.id}:steps`, { x0: vs.x0, x1: vs.x1, z0: r.z0, z1: r.z0 + vs.count * opt.stepRun });
+}
+
+/** 下り階段の、いちばん下の段の下の端（見た目だけ。段の箱はここから立てる） */
+const WELL_BOTTOM_PAD = 0.1;
+
+/**
+ * 2階の階段の上り口から下っていく、見た目だけの段（いまは west の辺だけ）。
+ * 両脇と突き当たりは、床より下まで壁で囲む。上り口の端には透明な壁を置き、段には下りられない
+ */
+function addStairsDown(dio: Diorama, f: ExtraFloorSpec, ctx: BuildCtx, opt: RoomOptions, H: number) {
+  const sd = f.stairsDown!;
+  if (sd.edge !== 'west') throw new Error('stairsDown はいまは west だけ作れます');
+  const r = rectOf(f);
+  const tread = ctx.mats.get('stairTread');
+  const nosing = ctx.mats.get('stairNosing');
+  const wallMat = ctx.mats.get('wallWhite');
+  const width = r.z1 - r.z0;
+  const cz = (r.z0 + r.z1) / 2;
+  const bottom = -sd.steps * opt.stepRise - WELL_BOTTOM_PAD;
+  for (let i = 0; i < sd.steps; i++) {
+    const xFront = r.x0 - i * opt.stepRun; // 段の手前（上り口側）の端
+    const top = -(i + 1) * opt.stepRise;
+    dio.root.add(box(tread, opt.stepRun, top - bottom, width, xFront - opt.stepRun / 2, bottom, cz));
+    dio.root.add(box(nosing, 0.03, 0.015, width, xFront - opt.stepRun + 0.012, top - 0.012, cz));
+  }
+  const xEnd = r.x0 - sd.steps * opt.stepRun;
+  const lines: { id: string; l: WallLine; y0: number }[] = [
+    // 両脇は、床より下の部分だけ（床より上は、となりの床の壁が受け持つ）
+    { id: 'well-north', l: { axis: 'x', line: r.z0, sign: -1, a: xEnd - WALL_T, b: r.x0 }, y0: bottom },
+    { id: 'well-south', l: { axis: 'x', line: r.z1, sign: 1, a: xEnd - WALL_T, b: r.x0 }, y0: bottom },
+    // 突き当たりは天井まで
+    { id: 'well-west', l: { axis: 'z', line: xEnd, sign: -1, a: r.z0 - WALL_T, b: r.z1 + WALL_T }, y0: bottom },
+  ];
+  for (const { id, l, y0 } of lines) {
+    const g = dio.addWall(`${f.id}:${id}`, lineNormal(l));
+    g.add(wallBox(wallMat, l, l.a, l.b, y0, id === 'well-west' ? H : -SLAB));
+  }
+  // 透明な壁：段には下りられない（下りるのは5段目で作る切り替え場所から）
+  dio.collision.addBlock(`${f.id}:stairs-down`, { x0: r.x0 - 0.02, x1: r.x0, z0: r.z0, z1: r.z1 });
 }
 
 export type { FloorArea };

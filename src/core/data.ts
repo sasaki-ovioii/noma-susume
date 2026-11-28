@@ -71,6 +71,8 @@ export interface ExtraFloorSpec {
   y?: number;
   walkable?: boolean;
   visualSteps?: { x0: number; x1: number; count: number; dir: 'north' };
+  /** 2階の階段の上り口：その辺から下っていく見た目だけの段 */
+  stairsDown?: { edge: Side; steps: number };
 }
 
 export interface SpawnSpec {
