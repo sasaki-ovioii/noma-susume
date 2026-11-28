@@ -24,8 +24,8 @@
         "storefront": {
           "x0": 0.28,
           "x1": 4.7,
-          "y0": 0.8,
-          "y1": 3.3,
+          "y0": 0.95,
+          "y1": 3.45,
           "door": {"id": "mainDoor", "x0": 0.28, "x1": 2.28, "kind": "sliding", "slidesTo": "right", "note": "左の1枚（開く方）は右の1枚より少し狭い（仮）"},
           "fixedPane": {"x0": 2.28, "x1": 4.7},
           "glassText": {"pane": "fixed", "text": "open"}
@@ -40,21 +40,21 @@
           "textColors": ["logoNoma", "logoBooks"]
         },
         "floor2Window": {"x0": 0.3, "x1": 9.828, "y0": 4.4, "y1": 5.9, "panes": 6, "curtain": "curtainSheer"},
-        "floor1Y": 0.8,
+        "floor1Y": 0.95,
         "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く。1階の右の壁（厚さ0.12m）のすぐ右から", "x0": 5.02, "x1": 10.128, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 8.428, "x1": 9.828, "note": "右端が建物の右端から0.30m", "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 8.628, "x1": 9.628, "z0": 0.1, "z1": 0.7}}
       },
-      "deck": {"x0": 0.0, "x1": 4.7, "z0": 0.0, "z1": 0.785, "y": 0.8, "note": "いちばん上の5段目。奥行きは下の4段の踏み面の2割増し"},
+      "deck": {"x0": 0.0, "x1": 4.7, "z0": 0.0, "z1": 0.15, "y": 0.95, "note": "いちばん上の5段目（奥行き0.15m）"},
       "steps": {
         "x0": 0.0,
         "x1": 4.7,
-        "z0": 0.785,
-        "z1": 3.4,
-        "note": "デッキと同じ横幅。いちばん下の段は歩道（paving）から0.10m手前で始まる。踏み面は (3.4 − 0.785) ÷ 4 ≒ 0.654m",
+        "z0": 0.15,
+        "z1": 3.15,
+        "note": "デッキと同じ横幅。いちばん下の段は歩道（paving）から0.35m手前で始まる。踏み面は (3.15 − 0.15) ÷ 4 = 0.75m",
         "dir": "north",
         "count": 4,
-        "rise": 0.15,
+        "rise": 0.18,
         "yBottom": 0.05,
-        "yTop": 0.8,
+        "yTop": 0.95,
         "handrail": {"side": "west", "x": 0.15, "height": 0.85}
       },
       "tiles": {"x0": -0.3, "x1": 10.428, "z0": 0.0, "z1": 3.5, "y": 0.05},
@@ -64,7 +64,7 @@
         {"id": "left", "x0": -5.3, "x1": -0.3, "height": 7.2, "kind": "plain"}
       ],
       "objects": [
-        {"id": "sw_sign", "type": "sign_aframe", "label": "立て看板", "x": 3.4, "z": 3.0, "w": 0.6, "d": 0.5, "h": 0.9, "facing": 180, "text": "2階に、本屋とカフェがあります"},
+        {"id": "sw_sign", "type": "sign_aframe", "label": "立て看板（いちばん下の段の上）", "x": 3.4, "z": 2.775, "w": 0.6, "d": 0.5, "h": 0.9, "facing": 180, "text": "2階に、本屋とカフェがあります"},
         {"id": "sw_pole", "type": "utility_pole", "label": "電柱", "x": -0.9, "z": 5.5, "radius": 0.15, "h": 9.0},
         {"id": "sw_polesign", "type": "pole_sign", "label": "電柱の足元の光る看板", "x": -0.9, "z": 5.12, "w": 0.45, "d": 0.25, "h": 0.75, "facing": 180, "text": ["本屋＋カフェ", "noma books"]},
         {"id": "sw_bike1", "type": "bike", "label": "自転車", "x": 5.5, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72},

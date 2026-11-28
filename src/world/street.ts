@@ -59,8 +59,7 @@ export function buildStreet(spec: StreetSpec, offset: [number, number, number], 
 
   // ---- 小物 ----
   for (const o of spec.objects) {
-    const inTiles = (o.x ?? 0) >= t.x0 && (o.x ?? 0) <= t.x1 && (o.z ?? 0) >= t.z0 && (o.z ?? 0) <= t.z1;
-    buildObject(o, ctx, root, inTiles ? t.y : spec.paving.y);
+    buildObject(o, ctx, root, groundAt(spec, o.x ?? 0, o.z ?? 0));
     const fp = footprint(o);
     if (fp) dio.collision.addBlockCentered(o.id, fp.x, fp.z, fp.w, fp.d);
   }
@@ -302,4 +301,19 @@ function addStreetCollision(dio: Diorama, spec: StreetSpec) {
   // 段の左右の端
   edge('steps:left', st.x0, st.x0, st.z0, st.z1);
   edge('steps:right', st.x1, st.x1, st.z0, st.z1);
+}
+
+/** 小物を置く地面の高さ。入口の段の上なら、その段の踏み面の高さ（坂ではなく、見た目の段の高さ） */
+function groundAt(spec: StreetSpec, x: number, z: number) {
+  const st = spec.steps;
+  const dk = spec.deck;
+  const t = spec.tiles;
+  if (x >= dk.x0 && x <= dk.x1 && z >= dk.z0 && z <= dk.z1) return dk.y;
+  if (x >= st.x0 && x <= st.x1 && z >= st.z0 && z <= st.z1) {
+    const run = (st.z1 - st.z0) / st.count;
+    const k = Math.min(st.count - 1, Math.floor((z - st.z0) / run)); // 0 がいちばん上の段
+    return st.yTop - (k + 1) * st.rise;
+  }
+  if (x >= t.x0 && x <= t.x1 && z >= t.z0 && z <= t.z1) return t.y;
+  return spec.paving.y;
 }
