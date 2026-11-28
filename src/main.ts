@@ -57,7 +57,7 @@ async function start() {
     const b = dio.bounds;
     const o = dio.root.position;
     rig.target.set(o.x + (b.x0 + b.x1) / 2, o.y + 1.0, o.z + (b.z0 + b.z1) / 2);
-    rig.shortSideOverride = wholeView ? Math.max(b.x1 - b.x0, b.z1 - b.z0, 5) * 1.25 : null;
+    rig.shortSideOverride = wholeView ? Math.max(b.x1 - b.x0, b.z1 - b.z0, 5) * 1.25 : params.has('zoom') ? Number(params.get('zoom')) : null;
     onResize();
     const box = new THREE.Box3();
     for (const s of shown) box.expandByObject(s.root);
