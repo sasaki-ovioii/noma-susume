@@ -109,39 +109,39 @@
     "stairs": {
       "name": "階段",
       "note": "1階から踊り場まで9段（確実）、踊り場から2階まで6段（目分量）。2階の床の高さ2.88mは仮",
-      "width": 1.0,
+      "width": 1.825,
       "rise": 0.192,
       "run": 0.26,
       "flights": [
-        {"id": "lower", "from": {"x": 0.5, "z": 0.0, "y": 0.0}, "dir": "north", "steps": 9, "x0": 0.0, "x1": 1.0, "z0": -2.34, "z1": 0.0},
-        {"id": "landing", "y": 1.73, "x0": 0.0, "x1": 1.0, "z0": -3.34, "z1": -2.34},
-        {"id": "upper", "from": {"x": 1.0, "z": -2.84, "y": 1.73}, "dir": "east", "steps": 6, "x0": 1.0, "x1": 2.56, "z0": -3.34, "z1": -2.34}
+        {"id": "lower", "from": {"x": 0.9125, "z": 0.0, "y": 0.0}, "dir": "north", "steps": 9, "x0": 0.0, "x1": 1.825, "z0": -2.34, "z1": 0.0},
+        {"id": "landing", "y": 1.73, "x0": 0.0, "x1": 1.825, "z0": -4.165, "z1": -2.34},
+        {"id": "upper", "from": {"x": 1.825, "z": -3.2525, "y": 1.73}, "dir": "east", "steps": 6, "x0": 1.825, "x1": 3.385, "z0": -4.165, "z1": -2.34}
       ],
       "topY": 2.88,
       "floors": [
-        {"id": "foot", "label": "1階側の上り口", "y": 0.0, "x0": 0.0, "x1": 1.0, "z0": 0.0, "z1": 1.0},
-        {"id": "top", "label": "2階側の出口", "y": 2.88, "x0": 2.56, "x1": 3.16, "z0": -3.34, "z1": -2.34}
+        {"id": "foot", "label": "1階側の上り口", "y": 0.0, "x0": 0.0, "x1": 1.825, "z0": 0.0, "z1": 1.0},
+        {"id": "top", "label": "2階側の出口", "y": 2.88, "x0": 3.385, "x1": 3.985, "z0": -4.165, "z1": -2.34}
       ],
       "walls": [
-        {"id": "w_west", "x0": 0.0, "z0": 1.0, "x1": 0.0, "z1": -3.34, "height": 4.6, "note": "展示本を掛ける壁"},
-        {"id": "w_north", "x0": 0.0, "z0": -3.34, "x1": 3.16, "z1": -3.34, "height": 4.6, "note": "チラシの一角"},
-        {"id": "w_inner", "x0": 1.0, "z0": 0.0, "x1": 1.0, "z1": -2.34, "height": 4.6, "note": "下の階段の右側。上の階段の下は通れない"},
-        {"id": "w_upper_south", "x0": 1.0, "z0": -2.34, "x1": 2.56, "z1": -2.34, "height": 4.6}
+        {"id": "w_west", "x0": 0.0, "z0": 1.0, "x1": 0.0, "z1": -4.165, "height": 4.6, "note": "展示本を掛ける壁"},
+        {"id": "w_north", "x0": 0.0, "z0": -4.165, "x1": 3.985, "z1": -4.165, "height": 4.6, "note": "チラシの一角"},
+        {"id": "w_inner", "x0": 1.825, "z0": 0.0, "x1": 1.825, "z1": -2.34, "height": 4.6, "note": "下の階段の右側。上の階段の下は通れない"},
+        {"id": "w_upper_south", "x0": 1.825, "z0": -2.34, "x1": 3.385, "z1": -2.34, "height": 4.6}
       ],
       "objects": [
         {"id": "st_books", "type": "book_ledges", "label": "階段の壁の展示本", "wall": "w_west", "rows": 2, "z0": -0.3, "z1": -2.14, "heightsAboveStep": [1.05, 1.45], "booksPerRow": 5, "showpiece": true},
         {"id": "st_landshelf", "type": "landing_shelf", "label": "踊り場の棚板（2段）", "wall": "w_west", "z0": -2.39, "z1": -2.94, "y": 1.73, "heights": [1.0, 1.35], "showpiece": true},
-        {"id": "st_morning", "type": "morning_board", "label": "モーニングサービスの案内（黒い板）", "wall": "w_north", "x": 0.75, "y": 3.03, "w": 0.32, "h": 0.45, "showpiece": true},
-        {"id": "st_plant", "type": "plant_large", "label": "観葉植物（踊り場の隅）", "x": 0.22, "z": -3.12, "w": 0.4, "d": 0.4, "h": 1.4, "y": 1.73, "pot": "cylinder", "showpiece": true},
-        {"id": "st_flyers", "type": "flyers", "label": "チラシの一角", "wall": "w_north", "x0": 1.3, "x1": 2.4, "aboveStep": [1.0, 1.7], "count": 12, "showpiece": true},
-        {"id": "st_globe1", "type": "globe_light", "label": "球形の吊り下げライト", "x": 0.5, "z": -1.2, "y": 3.6, "radius": 0.22},
-        {"id": "st_globe2", "type": "globe_light", "label": "球形の吊り下げライト", "x": 1.7, "z": -2.84, "y": 4.3, "radius": 0.22},
-        {"id": "st_rail", "type": "handrail", "label": "手すり", "path": [[1.0, 0.0, 0.0], [1.0, -2.34, 1.73], [2.56, -2.34, 2.88]], "height": 0.85}
+        {"id": "st_morning", "type": "morning_board", "label": "モーニングサービスの案内（黒い板）", "wall": "w_north", "x": 1.37, "y": 3.03, "w": 0.32, "h": 0.45, "showpiece": true},
+        {"id": "st_plant", "type": "plant_large", "label": "観葉植物（踊り場の隅）", "x": 0.22, "z": -3.945, "w": 0.4, "d": 0.4, "h": 1.4, "y": 1.73, "pot": "cylinder", "showpiece": true},
+        {"id": "st_flyers", "type": "flyers", "label": "チラシの一角", "wall": "w_north", "x0": 2.125, "x1": 3.225, "aboveStep": [1.0, 1.7], "count": 12, "showpiece": true},
+        {"id": "st_globe1", "type": "globe_light", "label": "球形の吊り下げライト", "x": 0.9125, "z": -1.2, "y": 3.6, "radius": 0.22},
+        {"id": "st_globe2", "type": "globe_light", "label": "球形の吊り下げライト", "x": 2.525, "z": -3.2525, "y": 4.3, "radius": 0.22},
+        {"id": "st_rail", "type": "handrail", "label": "手すり", "path": [[1.825, 0.0, 0.0], [1.825, -2.34, 1.73], [3.385, -2.34, 2.88]], "height": 0.85}
       ],
-      "spawns": {"fromFloor1": {"x": 0.5, "z": 0.35, "facing": 0}, "fromFloor2": {"x": 2.16, "z": -2.84, "facing": 270}},
+      "spawns": {"fromFloor1": {"x": 0.9125, "z": 0.35, "facing": 0}, "fromFloor2": {"x": 2.985, "z": -3.2525, "facing": 270}},
       "triggers": [
-        {"id": "t_st_down", "to": "floor1", "spawn": "fromStairs", "x": 0.5, "z": 0.75, "w": 1.0, "d": 0.5},
-        {"id": "t_st_up", "to": "floor2", "spawn": "fromStairs", "x": 2.76, "z": -2.84, "w": 0.5, "d": 1.0, "firstTimeEvent": "lookAround"}
+        {"id": "t_st_down", "to": "floor1", "spawn": "fromStairs", "x": 0.9125, "z": 0.75, "w": 1.825, "d": 0.5},
+        {"id": "t_st_up", "to": "floor2", "spawn": "fromStairs", "x": 3.585, "z": -3.2525, "w": 0.5, "d": 1.825, "firstTimeEvent": "lookAround"}
       ]
     },
     "floor2": {
