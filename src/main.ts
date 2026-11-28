@@ -4,13 +4,17 @@ import { loadGameData } from './core/data';
 import { createRenderer } from './core/renderer';
 import { Lights } from './core/lights';
 import { CameraRig } from './core/cameraRig';
+import { buildWorld, type DioramaId } from './world/build';
+import { createCheckView } from './ui/checkView';
 
 // 起動、読み込み、毎フレームの処理（3章）
+
+const DEG = Math.PI / 180;
 
 async function start() {
   const container = document.getElementById('app')!;
   const data = await loadGameData();
-  const { config, palette } = data;
+  const { config, palette, layout } = data;
 
   const renderer = createRenderer(container, config, palette);
   const scene = new THREE.Scene();
@@ -19,46 +23,89 @@ async function start() {
   const lights = new Lights(scene, config);
   const rig = new CameraRig(config);
 
-  // --- 1段目の確認用（2段目で箱庭に置き換えて消す）---
-  // 1階と同じ大きさの床と、プレイヤーと同じ身長の箱を置いて、光・影・カメラの見え方を確かめる
-  const testGroup = new THREE.Group();
-  const f1 = { w: 8.44, d: 4.59 };
-  const floor = new THREE.Mesh(
-    new THREE.BoxGeometry(f1.w, 0.05, f1.d),
-    new THREE.MeshLambertMaterial({ color: palette.floorConcrete, flatShading: true }),
+  const world = buildWorld(data);
+  for (const d of Object.values(world)) {
+    d.root.visible = false;
+    scene.add(d.root);
+  }
+
+  // --- 2段目の確認用（4段目でプレイヤーとカメラ操作に置き換える）---
+  const params = new URLSearchParams(location.search);
+  let current = (params.get('view') as DioramaId) || (layout.start.diorama as DioramaId);
+  if (!(current in world)) current = 'street';
+  let pitchIndex = Number(params.get('pitch') ?? config.camera.defaultPitchIndex);
+  rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
+  if (params.has('yaw')) rig.yaw = Number(params.get('yaw')) * DEG;
+  let wholeView = params.get('near') !== '1';
+
+  const show = (id: DioramaId) => {
+    current = id;
+    for (const d of Object.values(world)) {
+      d.root.visible = false;
+      d.viewedFromStreet = false;
+    }
+    const dio = world[id];
+    dio.root.visible = true;
+    const shown = [dio];
+    const extra = id === 'street' ? layout.dioramas.street.showsDiorama?.id : undefined;
+    if (extra && extra in world) {
+      const e = world[extra as DioramaId];
+      e.root.visible = true;
+      e.viewedFromStreet = true;
+      shown.push(e);
+    }
+    const b = dio.bounds;
+    const o = dio.root.position;
+    rig.target.set(o.x + (b.x0 + b.x1) / 2, o.y + 1.0, o.z + (b.z0 + b.z1) / 2);
+    rig.shortSideOverride = wholeView ? Math.max(b.x1 - b.x0, b.z1 - b.z0, 5) * 1.25 : null;
+    onResize();
+    const box = new THREE.Box3();
+    for (const s of shown) box.expandByObject(s.root);
+    lights.fitShadowTo(box);
+  };
+
+  createCheckView(
+    container,
+    {
+      select: show,
+      rotate: (dx) => {
+        rig.yaw -= dx * (config.controls as { yawDegPerPixel: number }).yawDegPerPixel * DEG;
+      },
+      pitch: (step) => {
+        const n = config.camera.pitchLevelsDeg.length;
+        pitchIndex = (pitchIndex + step + n) % n;
+        rig.pitch = config.camera.pitchLevelsDeg[pitchIndex] * DEG;
+      },
+      zoom: () => {
+        wholeView = !wholeView;
+        show(current);
+      },
+    },
+    current,
   );
-  floor.position.set(f1.w / 2, -0.025, f1.d / 2);
-  floor.receiveShadow = true;
-  const box = new THREE.Mesh(
-    new THREE.BoxGeometry(0.4, 1.6, 0.3),
-    new THREE.MeshLambertMaterial({ color: palette.player, flatShading: true }),
-  );
-  box.position.set(f1.w / 2, 0.8, f1.d / 2);
-  box.castShadow = true;
-  testGroup.add(floor, box);
-  scene.add(testGroup);
-  rig.target.set(f1.w / 2, 1.0, f1.d / 2);
-  lights.fitShadowTo(new THREE.Box3().setFromObject(testGroup));
   // --- 確認用ここまで ---
 
-  const onResize = () => {
+  function onResize() {
     const w = container.clientWidth;
     const h = container.clientHeight;
     renderer.setSize(w, h, false);
     rig.resize(w, h);
-  };
+  }
   window.addEventListener('resize', onResize);
-  onResize();
+  show(current);
 
-  // タブが裏に回ったら描画を止める（11章）。setAnimationLoop は hidden のあいだ止める
-  let running = true;
+  // タブが裏に回ったら描画を止める（11章）
   document.addEventListener('visibilitychange', () => {
-    running = document.visibilityState === 'visible';
-    renderer.setAnimationLoop(running ? frame : null);
+    renderer.setAnimationLoop(document.visibilityState === 'visible' ? frame : null);
   });
 
+  const toCamera = new THREE.Vector3();
   function frame() {
     rig.update();
+    toCamera.set(Math.sin(rig.yaw), 0, Math.cos(rig.yaw));
+    for (const d of Object.values(world)) {
+      if (d.root.visible) d.updateWallHiding(toCamera, config.camera.wallHideDot);
+    }
     renderer.render(scene, rig.camera);
   }
   renderer.setAnimationLoop(frame);

@@ -33,8 +33,116 @@ export interface Config {
 
 export type Palette = Record<string, string> & { books: string[] };
 
-// layout.json はまだ中身を使わない（2段目で型を書く）
-export type Layout = Record<string, unknown>;
+// ---- layout.json ----
+
+/** 家具など。type ごとに使う項目が違うので、ほかの項目はゆるく受ける */
+export interface ObjSpec {
+  id: string;
+  type: string;
+  label?: string;
+  x?: number;
+  z?: number;
+  y?: number;
+  w?: number;
+  d?: number;
+  h?: number;
+  facing?: number;
+  wall?: string;
+  [key: string]: any;
+}
+
+export type Side = 'north' | 'east' | 'south' | 'west';
+
+export interface WallSpec {
+  side: Side;
+  openings?: { x0?: number; x1?: number; z0?: number; z1?: number; note?: string }[];
+  kind?: 'window' | 'storefront';
+  hiddenFromStreet?: boolean;
+  [key: string]: any;
+}
+
+export interface ExtraFloorSpec {
+  id: string;
+  label?: string;
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  y?: number;
+  walkable?: boolean;
+  visualSteps?: { x0: number; x1: number; count: number; dir: 'north' };
+}
+
+export interface SpawnSpec {
+  x: number;
+  z: number;
+  facing: number;
+}
+
+export interface TriggerSpec {
+  id: string;
+  to: string;
+  spawn: string;
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  needsDoorOpen?: string;
+  firstTimeEvent?: string;
+}
+
+export interface RoomSpec {
+  name: string;
+  size: { w: number; d: number };
+  wallHeight: number;
+  walls: WallSpec[];
+  extraFloors?: ExtraFloorSpec[];
+  objects: ObjSpec[];
+  spawns: Record<string, SpawnSpec>;
+  triggers: TriggerSpec[];
+}
+
+export interface StairsSpec {
+  name: string;
+  width: number;
+  rise: number;
+  run: number;
+  flights: any[];
+  topY: number;
+  floors: { id: string; y: number; x0: number; x1: number; z0: number; z1: number }[];
+  walls: { id: string; x0: number; z0: number; x1: number; z1: number; height: number }[];
+  objects: ObjSpec[];
+  spawns: Record<string, SpawnSpec>;
+  triggers: TriggerSpec[];
+}
+
+export interface StreetSpec {
+  name: string;
+  building: any;
+  deck: { x0: number; x1: number; z0: number; z1: number; y: number };
+  steps: any;
+  tiles: { x0: number; x1: number; z0: number; z1: number; y: number };
+  paving: { z0: number; z1: number; y: number };
+  road: { z0: number; z1: number; y: number };
+  neighbors: any[];
+  objects: ObjSpec[];
+  spawns: Record<string, SpawnSpec>;
+  triggers: TriggerSpec[];
+  interactables: any[];
+  bounds: { x0: number; x1: number; z0: number; z1: number };
+  showsDiorama?: { id: string };
+}
+
+export interface Layout {
+  start: { diorama: string; spawn: string };
+  dioramas: {
+    street: StreetSpec;
+    floor1: RoomSpec;
+    stairs: StairsSpec;
+    floor2: RoomSpec;
+  };
+  [key: string]: any;
+}
 
 export interface GameData {
   config: Config;

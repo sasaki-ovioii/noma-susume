@@ -1,0 +1,266 @@
+import * as THREE from 'three';
+import type { ExtraFloorSpec, ObjSpec, RoomSpec, Side, WallSpec } from '../core/data';
+import type { BuildCtx } from '../objects/context';
+import { buildObject } from '../objects';
+import { Diorama, type FloorArea } from './diorama';
+import { box } from './shapes';
+import { buildStorefront } from './storefront';
+import { SLAB, TOL, WALL_T, dropTiny, lineNormal, subtract, wallBox, type Interval, type WallLine } from './walls';
+
+// 1階・2階（四角い部屋＋部屋の外の床）を layout.json から組み立てる（6章）
+
+export interface RoomOptions {
+  /** 1階の south（ガラスの店先）のガラスの高さ。店の前の storefront から計算する */
+  storefrontHeight?: number;
+  /** ガラスの「open」の文字 */
+  storefrontText?: string;
+  /** 階段の1段の高さと奥行き（1階の上り口の見た目だけの段に使う） */
+  stepRise: number;
+  stepRun: number;
+}
+
+/** 窓枠・カーテンの寸法（書かれていないので、見た目で決めた値） */
+const WIN_FRAME = 0.05;
+const DRAPE_T = 0.08;
+
+function roomLines(w: number, d: number): Record<Side, WallLine> {
+  return {
+    north: { axis: 'x', line: 0, sign: -1, a: -WALL_T, b: w + WALL_T },
+    south: { axis: 'x', line: d, sign: 1, a: -WALL_T, b: w + WALL_T },
+    west: { axis: 'z', line: 0, sign: -1, a: 0, b: d },
+    east: { axis: 'z', line: w, sign: 1, a: 0, b: d },
+  };
+}
+
+function rectOf(f: ExtraFloorSpec) {
+  return { x0: f.x - f.w / 2, x1: f.x + f.w / 2, z0: f.z - f.d / 2, z1: f.z + f.d / 2 };
+}
+
+function edgesOf(f: ExtraFloorSpec): (WallLine & { side: Side })[] {
+  const r = rectOf(f);
+  return [
+    { side: 'north', axis: 'x', line: r.z0, sign: -1, a: r.x0, b: r.x1 },
+    { side: 'south', axis: 'x', line: r.z1, sign: 1, a: r.x0, b: r.x1 },
+    { side: 'west', axis: 'z', line: r.x0, sign: -1, a: r.z0, b: r.z1 },
+    { side: 'east', axis: 'z', line: r.x1, sign: 1, a: r.z0, b: r.z1 },
+  ];
+}
+
+export function buildRoom(id: string, spec: RoomSpec, offset: [number, number, number], ctx: BuildCtx, opt: RoomOptions) {
+  const dio = new Diorama(id, offset);
+  const { mats } = ctx;
+  const wallMat = mats.get('wallWhite');
+  const floorMat = mats.get('floorConcrete');
+  const { w, d } = spec.size;
+  const H = spec.wallHeight;
+  const extras = spec.extraFloors ?? [];
+
+  // ---- 床 ----
+  dio.root.add(box(floorMat, w, SLAB, d, w / 2, -SLAB, d / 2));
+  dio.floors.push({ id: 'room', x0: 0, x1: w, z0: 0, z1: d, y: 0, walkable: true });
+  for (const f of extras) {
+    const r = rectOf(f);
+    const y = f.y ?? 0;
+    dio.root.add(box(floorMat, f.w, SLAB + y, f.d, f.x, -SLAB, f.z));
+    dio.floors.push({ id: f.id, ...r, y, walkable: f.walkable !== false });
+    if (f.visualSteps) addVisualSteps(dio, f, ctx, opt);
+  }
+
+  // ---- 部屋の4辺の壁 ----
+  const lines = roomLines(w, d);
+  // 部屋の外の床で、部屋の壁と同じ線・同じ向きの辺があれば、部屋の壁をそこまで伸ばす
+  // （2階の south の窓は、絵本コーナーの前まで続いている）
+  for (const f of extras) {
+    for (const e of edgesOf(f)) {
+      const l = lines[e.side];
+      if (Math.abs(e.line - l.line) < TOL && e.sign === l.sign) {
+        l.a = Math.min(l.a, e.a - WALL_T);
+        l.b = Math.max(l.b, e.b + WALL_T);
+      }
+    }
+  }
+  for (const ws of spec.walls) buildRoomWall(dio, ws, lines[ws.side], H, ctx, opt);
+
+  // ---- 部屋の外の床の壁 ----
+  for (const f of extras) buildExtraFloorWalls(dio, f, extras, lines, spec.size, H, wallMat);
+
+  // ---- 家具など ----
+  for (const o of spec.objects) {
+    let parent: THREE.Object3D = dio.root;
+    let obj: ObjSpec = o;
+    if (o.wall) {
+      parent = dio.wallGroup(o.wall) ?? dio.root;
+      // 壁に貼る板は、壁の内側の面にぴったり付ける
+      if (o.type === 'door_prop') obj = snapToWall(o, o.wall as Side, w, d);
+    }
+    buildObject(obj, ctx, parent);
+  }
+
+  dio.computeBounds();
+  return dio;
+}
+
+function snapToWall(o: ObjSpec, side: Side, w: number, d: number): ObjSpec {
+  switch (side) {
+    case 'north':
+      return { ...o, z: 0 };
+    case 'south':
+      return { ...o, z: d };
+    case 'west':
+      return { ...o, x: 0 };
+    case 'east':
+      return { ...o, x: w };
+  }
+}
+
+function buildRoomWall(dio: Diorama, ws: WallSpec, l: WallLine, H: number, ctx: BuildCtx, opt: RoomOptions) {
+  const { mats } = ctx;
+  const wallMat = mats.get('wallWhite');
+  const g = dio.addWall(ws.side, lineNormal(l), !!ws.hiddenFromStreet);
+  let parts: Interval[] = [[l.a, l.b]];
+  for (const op of ws.openings ?? []) {
+    const a = l.axis === 'x' ? op.x0 : op.z0;
+    const b = l.axis === 'x' ? op.x1 : op.z1;
+    if (a !== undefined && b !== undefined) parts = subtract(parts, [a, b]);
+  }
+  parts = dropTiny(parts);
+
+  // 窓や店先のある区間
+  let special: Interval | null = null;
+  if (ws.kind === 'window') special = [ws.windowFrom, ws.windowTo];
+  if (ws.kind === 'storefront') special = [ws.glassFrom, ws.glassTo];
+
+  for (const [a, b] of parts) {
+    if (!special) {
+      g.add(wallBox(wallMat, l, a, b, -SLAB, H));
+      continue;
+    }
+    for (const [pa, pb] of dropTiny(subtract([[a, b]], special))) g.add(wallBox(wallMat, l, pa, pb, -SLAB, H));
+    const s0 = Math.max(a, special[0]);
+    const s1 = Math.min(b, special[1]);
+    if (s1 - s0 <= 0) continue;
+    if (ws.kind === 'window') {
+      const sill: number = ws.sillHeight;
+      const top: number = ws.glassTop;
+      g.add(wallBox(wallMat, l, s0, s1, -SLAB, sill));
+      g.add(wallBox(wallMat, l, s0, s1, top, H));
+    } else {
+      const sfH = opt.storefrontHeight ?? H;
+      if (sfH < H) g.add(wallBox(wallMat, l, s0, s1, sfH, H));
+    }
+  }
+
+  if (ws.kind === 'window') buildWindow(g, ws, l, mats);
+  if (ws.kind === 'storefront' && l.axis === 'x') {
+    const { group, door } = buildStorefront(
+      {
+        x0: ws.glassFrom,
+        x1: ws.glassTo,
+        height: opt.storefrontHeight ?? H,
+        door: ws.door,
+        text: opt.storefrontText,
+      },
+      mats,
+    );
+    group.position.z = l.line + (l.sign * WALL_T) / 2;
+    g.add(group);
+    dio.doors.push(door);
+  }
+}
+
+/** south の窓（窓枠・ガラス・白い半透明のカーテン・両端の厚手のカーテン） */
+function buildWindow(g: THREE.Group, ws: WallSpec, l: WallLine, mats: BuildCtx['mats']) {
+  const x0: number = ws.windowFrom;
+  const x1: number = ws.windowTo;
+  const sill: number = ws.sillHeight;
+  const top: number = ws.glassTop;
+  const z = l.line + (l.sign * WALL_T) / 2;
+  const frame = mats.get('windowFrame');
+  const gh = top - sill;
+  const W = x1 - x0;
+  const glass = box(mats.get('glass', 0.3), W, gh, 0.01, (x0 + x1) / 2, sill, z);
+  glass.castShadow = false;
+  g.add(glass);
+  g.add(box(frame, W, WIN_FRAME, WIN_FRAME, (x0 + x1) / 2, sill, z));
+  g.add(box(frame, W, WIN_FRAME, WIN_FRAME, (x0 + x1) / 2, top - WIN_FRAME, z));
+  const panes: number = ws.panes ?? 1;
+  for (let i = 0; i <= panes; i++) {
+    g.add(box(frame, WIN_FRAME, gh, WIN_FRAME, x0 + (W * i) / panes, sill, z));
+  }
+  const inside = l.line - l.sign * 0.06;
+  const c = ws.curtains ?? {};
+  if (c.sheer) {
+    const sheer = box(mats.get('curtainSheer', 0.75), W, gh - 0.04, 0.01, (x0 + x1) / 2, sill + 0.02, inside);
+    sheer.castShadow = false;
+    g.add(sheer);
+  }
+  for (const dr of (c.drapes ?? []) as { x0: number; x1: number; color: string }[]) {
+    const dw = dr.x1 - dr.x0;
+    g.add(box(mats.get(dr.color), dw, top + 0.1 - 0.02, DRAPE_T, (dr.x0 + dr.x1) / 2, 0.02, l.line - l.sign * 0.12));
+  }
+}
+
+/**
+ * 部屋の外の床の壁。部屋と接していない辺に立てる。
+ * 部屋の外の床どうしが接する辺は、入れる床と入れない床の境目にだけ、入れる床の側に立てる（ささきの決定）
+ */
+function buildExtraFloorWalls(
+  dio: Diorama,
+  f: ExtraFloorSpec,
+  all: ExtraFloorSpec[],
+  roomLinesBySide: Record<Side, WallLine>,
+  size: { w: number; d: number },
+  H: number,
+  wallMat: THREE.Material,
+) {
+  const walkable = f.walkable !== false;
+  for (const e of edgesOf(f)) {
+    let parts: Interval[] = [[e.a, e.b]];
+    // 部屋に接している部分（部屋の壁が受け持つ）
+    const roomSpan: Interval = e.axis === 'x' ? [0, size.w] : [0, size.d];
+    for (const l of Object.values(roomLinesBySide)) {
+      if (l.axis !== e.axis || Math.abs(l.line - e.line) >= TOL) continue;
+      if (l.sign === e.sign) parts = subtract(parts, [l.a, l.b]);
+      else parts = subtract(parts, roomSpan);
+    }
+    // ほかの部屋の外の床に接している部分
+    for (const o of all) {
+      if (o === f) continue;
+      const oWalk = o.walkable !== false;
+      for (const oe of edgesOf(o)) {
+        if (oe.axis !== e.axis || oe.sign === e.sign || Math.abs(oe.line - e.line) >= TOL) continue;
+        const keep = walkable && !oWalk;
+        if (!keep) parts = subtract(parts, [oe.a, oe.b]);
+      }
+    }
+    parts = dropTiny(parts);
+    if (parts.length === 0) continue;
+    const g = dio.addWall(`${f.id}:${e.side}`, lineNormal(e));
+    const y0 = (f.y ?? 0) - SLAB;
+    for (const [a, b] of parts) {
+      // 角の部分のすき間を埋めるため、床の角で終わる端は壁の厚さだけ伸ばす
+      const aa = Math.abs(a - e.a) < 1e-6 ? a - WALL_T : a;
+      const bb = Math.abs(b - e.b) < 1e-6 ? b + WALL_T : b;
+      g.add(wallBox(wallMat, e, aa, bb, y0, H));
+    }
+  }
+}
+
+/** 1階の階段の上り口に置く、見た目だけの段（奥へ上っていく最初の数段） */
+function addVisualSteps(dio: Diorama, f: ExtraFloorSpec, ctx: BuildCtx, opt: RoomOptions) {
+  const vs = f.visualSteps!;
+  const r = rectOf(f);
+  const tread = ctx.mats.get('stairTread');
+  const nosing = ctx.mats.get('stairNosing');
+  const w = vs.x1 - vs.x0;
+  const cx = (vs.x0 + vs.x1) / 2;
+  for (let k = 0; k < vs.count; k++) {
+    // k=0 がいちばん下（手前）の段
+    const zFront = r.z0 + (vs.count - k) * opt.stepRun;
+    const top = (k + 1) * opt.stepRise;
+    dio.root.add(box(tread, w, top, opt.stepRun, cx, 0, zFront - opt.stepRun / 2));
+    dio.root.add(box(nosing, w, 0.015, 0.03, cx, top - 0.012, zFront - 0.012));
+  }
+}
+
+export type { FloorArea };

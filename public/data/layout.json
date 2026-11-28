@@ -52,7 +52,7 @@
         "rise": 0.15,
         "yBottom": 0.05,
         "yTop": 0.8,
-        "handrail": {"side": "west", "x": 0.15}
+        "handrail": {"side": "west", "x": 0.15, "height": 0.85}
       },
       "tiles": {"x0": -0.3, "x1": 8.74, "z0": 0.0, "z1": 3.5, "y": 0.05},
       "paving": {"z0": 3.5, "z1": 6.0, "y": 0.0},
@@ -89,7 +89,7 @@
         {"side": "west", "openings": []}
       ],
       "extraFloors": [
-        {"id": "f1_stairfoot", "label": "階段の上り口", "x": 1.45, "z": -0.81, "w": 2.91, "d": 1.63}
+        {"id": "f1_stairfoot", "label": "階段の上り口", "x": 1.45, "z": -0.81, "w": 2.91, "d": 1.63, "visualSteps": {"x0": 1.91, "x1": 2.91, "count": 3, "dir": "north", "note": "上り口の右端（古本棚のすぐ左）の奥の端に、見た目だけの3段。残りの幅はただの床"}}
       ],
       "objects": [
         {"id": "f1_used1", "type": "used_book_shelf", "label": "古本棚", "x": 4.23, "z": 0.37, "w": 2.65, "d": 0.75, "h": 1.8, "facing": 180, "showpiece": true, "topProps": ["plaque", "frame", "paper_stand"]},

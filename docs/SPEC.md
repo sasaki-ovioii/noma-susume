@@ -118,7 +118,7 @@ noma-susume/
 | --- | --- |
 | 店の前 | facadeCream（外壁）、brickTan（建物の端のレンガの柱）、signWhite・signFrame（看板の地と枠）、logoNoma・logoBooks（看板の「noma」「books」の文字）、awning（日よけ。右隣も）、deckWood（入口の段とデッキ）、handrailWood（手すりの木。階段も）、sidewalkTile（店の前のタイル）、pavingRed・pavingGrey（歩道の舗装。2色をまだらに）、road（車道）、neighborPlain（左隣の建物）、neighborWood・neighborDoor・frostedGlass・neighborTile（右隣の板張り・扉の枠・すりガラス・前の白いタイル）、pole（電柱）、glass（ガラス。不透明度0.3） |
 | 1階・階段 | wallWhite（壁。2階も）、stairTread・stairNosing（階段の段と、段の先の金属）、benchWood（1階のベンチ）、shelfWhite（白い本棚。2階も）、lightWood（階段と踊り場の棚板、窓際カウンター、レジ、絵本コーナーの棚）、globeLight（階段の球形のライト） |
-| 2階 | floorConcrete（床。1階も仮でこの色）、floorMat（1階の玄関マット）、darkWood（中央の島の棚、濃い木の椅子）、oak（テーブル、展示棚、オーク色の椅子、時計と額の枠）、softWood（木の小テーブル）、sofaBeige（ソファー）、cushionBlue・cushionWhite（クッション）、leaf・leafLight・trunk・potDark（観葉植物）、rattan（かご）、windowFrame（窓枠）、curtainSheer（白い半透明のカーテン。不透明度0.75）、curtainBeige・curtainGrey（両端の厚手のカーテン。グレーは絵本コーナー）、menuBlue（メニューブックの表紙）、canvasWhite（布のポケットのラック）、applianceWhite（エアコン、時計の文字盤）、pandaBlack（パンダのクッションの黒い模様）、dinoBlue・dinoYellow・dinoRed（恐竜のぬいぐるみ） |
+| 2階 | floorConcrete（床。1階も仮でこの色）、floorMat（1階の玄関マット）、darkWood（中央の島の棚、濃い木の椅子）、oak（テーブル、展示棚、オーク色の椅子、時計と額の枠）、softWood（木の小テーブル）、sofaBeige（ソファー）、cushionBlue・cushionWhite（クッション）、leaf・leafLight・trunk・potDark（観葉植物）、rattan（かご）、windowFrame（窓枠）、curtainSheer（白い半透明のカーテン。不透明度0.75）、curtainBeige・curtainGrey（両端の厚手のカーテン。グレーは絵本コーナー）、menuBlue（メニューブックの表紙）、canvasWhite（布のポケットのラック）、applianceWhite（エアコン、時計の文字盤、キッチンの調理台）、doorGrey・exitGreen（閉じたドアと非常口の緑の表示。仮）、pandaBlack（パンダのクッションの黒い模様）、dinoBlue・dinoYellow・dinoRed（恐竜のぬいぐるみ） |
 | 共通 | ironBlack（ガラスの枠、手すりの鉄、吊り下げライトの笠、スピーカー、黒い小テーブル、黒い椅子、ブックスタンド）、spotWarm（吊り下げライトの笠の内側）、background（背景、切り替えのフェード）、player・skin・pants（プレイヤーの服・肌・ずぼん）、books（本の色。10色から選ぶ） |
 
 **プレイヤーの見た目**
@@ -159,7 +159,7 @@ noma-susume/
 
 - **walls**：部屋の4辺の壁。north＝奥（z=0の辺）、east＝右、south＝手前（z=dの辺）、west＝左。openings は壁に開いている部分で、north・southは x0〜x1、east・westは z0〜z1 で表す
 - `south` の `kind`：`window` は窓（高さ `sillHeight` まで壁、その上を `glassTop` までガラス）。`panes` は窓枠で分ける枚数、`curtains` はカーテン（`sheer` は白い半透明のカーテンを窓全体に、`drapes` は両端の厚手のカーテン）。`storefront` はガラスの店先で、`door` は左の1枚の引き戸（8章）。`hiddenFromStreet` が true の壁は、店の前から見ているときは描かない（店の前の建物のガラスと重なるため）
-- **extraFloors**：部屋の外にある床（階段の上り口、絵本コーナーなど）。部屋と接していない辺には壁を立てる。walkable が false の床は見えるだけで入れない。y がある床は、その高さに置く（レジ裏は0.15m高い）。1階の階段の上り口には、奥へ上っていく階段の最初の3段だけを見た目として置く
+- **extraFloors**：部屋の外にある床（階段の上り口、絵本コーナーなど）。部屋と接していない辺には壁を立てる。walkable が false の床は見えるだけで入れない。y がある床は、その高さに置く（レジ裏は0.15m高い）。1階の階段の上り口には、奥へ上っていく階段の最初の3段だけを見た目として置く（`visualSteps`。上り口の右端、x 1.91〜2.91m の奥の端。残りの幅はただの床）
 - `objects`：家具など。`type` ごとの作り方は下の表。`y` があるものは、床からその高さに置く小物。`wall` があるものは、その壁に付ける
 - **spawns**：箱庭に入ったときの出現位置と向き
 - `triggers`：この範囲に入ると、`to` の箱庭の `spawn` の位置へ切り替わる（9章）。`needsDoorOpen` があるものは、そのドアが開いているときだけ働く
