@@ -98,7 +98,7 @@
         {"id": "f1_used1", "type": "used_book_shelf", "label": "古本棚（階段のすぐ右）", "x": 2.48125, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true, "topProps": ["plaque", "frame", "paper_stand"]},
         {"id": "f1_used2", "type": "used_book_shelf", "label": "古本棚（右の奥の隅は、右の壁の古本棚の奥行き分だけ空ける）", "x": 3.79375, "z": 0.225, "w": 1.3125, "d": 0.45, "h": 1.2, "facing": 180, "showpiece": true},
         {"id": "f1_used3", "type": "used_book_shelf", "label": "古本棚（右の壁。奥の古本棚の手前から）", "x": 4.675, "z": 1.10625, "w": 0.45, "d": 1.3125, "h": 1.2, "facing": 270, "showpiece": true},
-        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする。ガラス戸から0.10m。右の壁の古本棚の手前の端とは約0.07m空く）", "x": 3.127, "z": 2.1776, "w": 1.694, "d": 0.6868, "h": 0.45, "facing": 0},
+        {"id": "f1_bench", "type": "bench", "label": "ベンチ（ガラス戸の右半分の前。店の前の通りを背にする。ガラス戸から0.10m。右の壁の古本棚の手前の端とは約0.28m空く）", "x": 3.127, "z": 2.2806, "w": 1.694, "d": 0.4808, "h": 0.45, "facing": 0},
         {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.28, "z": 2.331, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
         {"id": "f1_guide", "type": "usage_guide", "label": "使い方ガイド（入ってすぐ左の壁。ガラス戸から1.29m）", "x": 0.01, "z": 1.331, "y": 1.5, "w": 0.6, "h": 0.8, "facing": 90, "wall": "west"}
       ],
