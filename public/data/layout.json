@@ -11,14 +11,15 @@
       "note": "寸法は写真からの目分量（仮）。1階の床はデッキと同じ高さ",
       "building": {
         "x0": 0.0,
-        "x1": 8.44,
+        "x1": 10.128,
+        "note": "横幅は、最初の8.44mの2割増し（お試し）",
         "facadeZ": 0.0,
         "depth": 5.0,
         "height": 7.4,
         "roof": true,
         "pillars": [
           {"x0": -0.3, "x1": 0.0},
-          {"x0": 8.44, "x1": 8.74}
+          {"x0": 10.128, "x1": 10.428}
         ],
         "storefront": {
           "x0": 0.28,
@@ -29,7 +30,7 @@
           "fixedPane": {"x0": 2.28, "x1": 4.7},
           "glassText": {"pane": "fixed", "text": "open"}
         },
-        "awning": {"x0": 0.0, "x1": 8.44, "yTop": 3.55, "yFront": 3.15, "depth": 1.1},
+        "awning": {"x0": 0.0, "x1": 10.128, "yTop": 3.55, "yFront": 3.15, "depth": 1.1},
         "fasciaSign": {
           "x0": 0.6,
           "x1": 4.6,
@@ -38,16 +39,17 @@
           "text": ["noma", "books"],
           "textColors": ["logoNoma", "logoBooks"]
         },
-        "floor2Window": {"x0": 0.3, "x1": 8.14, "y0": 4.4, "y1": 5.9, "panes": 6, "curtain": "curtainSheer"},
+        "floor2Window": {"x0": 0.3, "x1": 9.828, "y0": 4.4, "y1": 5.9, "panes": 6, "curtain": "curtainSheer"},
         "floor1Y": 0.8,
-        "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く。1階の右の壁（厚さ0.12m）のすぐ右から", "x0": 5.02, "x1": 8.44, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 5.92, "x1": 7.32, "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 6.12, "x1": 7.12, "z0": 0.1, "z1": 0.7}}
+        "tenant": {"id": "danceCafe", "label": "建物の1階の右半分（ダンスカフェ）", "note": "雰囲気だけ。店名・ロゴ・看板・窓の文字は出さない。日よけは建物の日よけ（awning）がそのまま続く。1階の右の壁（厚さ0.12m）のすぐ右から", "x0": 5.02, "x1": 10.128, "boards": "neighborWood", "boardsTop": 3.55, "door": {"x0": 8.428, "x1": 9.828, "note": "右端が建物の右端から0.30m", "height": 2.2, "glass": "frostedGlass", "frame": "neighborDoor"}, "frontTiles": {"z0": 0.0, "z1": 1.0, "color": "neighborTile"}, "mat": {"x0": 8.628, "x1": 9.628, "z0": 0.1, "z1": 0.7}}
       },
-      "deck": {"x0": 0.0, "x1": 4.7, "z0": 0.0, "z1": 1.2, "y": 0.8},
+      "deck": {"x0": 0.0, "x1": 4.7, "z0": 0.0, "z1": 0.785, "y": 0.8, "note": "いちばん上の5段目。奥行きは下の4段の踏み面の2割増し"},
       "steps": {
-        "x0": 0.1,
-        "x1": 2.3,
-        "z0": 1.2,
-        "z1": 2.32,
+        "x0": 0.0,
+        "x1": 4.7,
+        "z0": 0.785,
+        "z1": 3.4,
+        "note": "デッキと同じ横幅。いちばん下の段は歩道（paving）から0.10m手前で始まる。踏み面は (3.4 − 0.785) ÷ 4 ≒ 0.654m",
         "dir": "north",
         "count": 4,
         "rise": 0.15,
@@ -55,7 +57,7 @@
         "yTop": 0.8,
         "handrail": {"side": "west", "x": 0.15, "height": 0.85}
       },
-      "tiles": {"x0": -0.3, "x1": 8.74, "z0": 0.0, "z1": 3.5, "y": 0.05},
+      "tiles": {"x0": -0.3, "x1": 10.428, "z0": 0.0, "z1": 3.5, "y": 0.05},
       "paving": {"z0": 3.5, "z1": 6.0, "y": 0.0},
       "road": {"z0": 6.0, "z1": 12.0, "y": -0.12},
       "neighbors": [
@@ -65,8 +67,8 @@
         {"id": "sw_sign", "type": "sign_aframe", "label": "立て看板", "x": 3.4, "z": 3.0, "w": 0.6, "d": 0.5, "h": 0.9, "facing": 180, "text": "2階に、本屋とカフェがあります"},
         {"id": "sw_pole", "type": "utility_pole", "label": "電柱", "x": -0.9, "z": 5.5, "radius": 0.15, "h": 9.0},
         {"id": "sw_polesign", "type": "pole_sign", "label": "電柱の足元の光る看板", "x": -0.9, "z": 5.12, "w": 0.45, "d": 0.25, "h": 0.75, "facing": 180, "text": ["本屋＋カフェ", "noma books"]},
-        {"id": "sw_bike1", "type": "bike", "label": "自転車", "x": 5.6, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72},
-        {"id": "sw_bike2", "type": "bike", "label": "自転車", "x": 6.4, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72}
+        {"id": "sw_bike1", "type": "bike", "label": "自転車", "x": 5.5, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72},
+        {"id": "sw_bike2", "type": "bike", "label": "自転車", "x": 6.3, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72}
       ],
       "spawns": {"start": {"x": 1.2, "z": 4.8, "facing": 0}, "fromFloor1": {"x": 1.28, "z": 0.6, "facing": 180}},
       "triggers": [
