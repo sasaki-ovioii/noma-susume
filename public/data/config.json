@@ -14,7 +14,7 @@
     "stickAreaRatio": 0.5,
     "stickRadiusPx": 56,
     "deadZone": 0.1,
-    "walkSpeed": 1.8,
+    "walkSpeed": 2.16,
     "turnSpeedRad": 12,
     "yawDegPerPixel": 0.35,
     "pitchSwipePx": 48,
@@ -24,8 +24,8 @@
   "door": { "openSec": 0.6, "initial": "closed" },
   "transition": { "fadeOutSec": 0.2, "fadeInSec": 0.3, "cooldownSec": 0.5 },
   "lookAround": {
-    "toFirstPersonSec": 0.7, "sweepSec": 2.0, "backSec": 0.7,
-    "eyeHeight": 1.5, "fovDeg": 60, "startLeftDeg": 70, "endRightDeg": 40
+    "toFirstPersonSec": 0.7, "sweepSec": 2.8, "backSec": 0.7,
+    "eyeHeight": 1.5, "eyeForwardM": 1.2, "fovDeg": 60, "startLeftDeg": 70, "endRightDeg": 40
   },
   "showcase": { "season": "winter" },
   "lighting": {

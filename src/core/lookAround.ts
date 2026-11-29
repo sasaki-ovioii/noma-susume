@@ -10,6 +10,8 @@ interface LookConfig {
   sweepSec: number;
   backSec: number;
   eyeHeight: number;
+  /** 見回すときのカメラを、プレイヤーの何m前に置くか */
+  eyeForwardM: number;
   fovDeg: number;
   startLeftDeg: number;
   endRightDeg: number;
@@ -57,8 +59,9 @@ export class LookAround {
 
   /** 始める。playerPos はプレイヤーの足元（ワールドの座標）、facingDeg はプレイヤーの向き（0=奥, 90=右） */
   start(playerPos: THREE.Vector3, facingDeg: number) {
-    this.eye.copy(playerPos).setY(playerPos.y + this.c.eyeHeight);
     this.facingDeg = facingDeg;
+    this.dir(0, this.eye).multiplyScalar(this.c.eyeForwardM).add(playerPos);
+    this.eye.setY(playerPos.y + this.c.eyeHeight);
     this.fromPos.copy(this.rig.camera.position);
     this.fromLook.copy(this.rig.target);
     this.time = 0;
