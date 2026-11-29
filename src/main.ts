@@ -104,6 +104,8 @@ async function start() {
     player.sync(dio.root.position);
     // yaw と pitch はそのまま引き継ぐ。店の前に戻るときは、制限の範囲に収める（7章）
     rig.setYawLimit(id === 'street' ? config.camera.streetYawLimitDeg * DEG : null);
+    // cameraFront の出現位置では、カメラを向きの正面（プレイヤーの真後ろから見る）に合わせ直す
+    if (sp.cameraFront) rig.yaw = -sp.facing * DEG;
     // カメラの注視点も、追従の遅れなしですぐプレイヤーに合わせる
     rig.snapTo(playerGoal(), targetBounds(id));
     const box = new THREE.Box3();

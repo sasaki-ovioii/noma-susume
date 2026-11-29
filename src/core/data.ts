@@ -79,6 +79,8 @@ export interface SpawnSpec {
   x: number;
   z: number;
   facing: number;
+  /** true なら、入ったときにカメラを向き（facing）の正面に合わせる（2階に上がったとき。9章） */
+  cameraFront?: boolean;
 }
 
 export interface TriggerSpec {

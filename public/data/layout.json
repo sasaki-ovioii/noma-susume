@@ -245,7 +245,7 @@
         {"id": "f2_dino", "type": "dinosaur", "label": "恐竜のぬいぐるみ", "x": -1.5, "z": 9.5339, "y": 0.9, "facing": 180},
         {"id": "f2_kidbench", "type": "wall_bench", "label": "壁に作り付けの腰掛け", "x": -0.84, "z": 10.979, "w": 1.35, "d": 0.46, "h": 0.4, "facing": 0, "seats": 3, "cushion": "panda"}
       ],
-      "spawns": {"fromStairs": {"x": 0.4, "z": 8.3193, "facing": 90}},
+      "spawns": {"fromStairs": {"x": 0.4, "z": 8.3193, "facing": 90, "cameraFront": true}},
       "triggers": [
         {"id": "t_f2_down", "to": "stairs", "spawn": "fromFloor2", "x": -0.45, "z": 8.3193, "w": 0.6, "d": 1.825}
       ]
