@@ -112,7 +112,7 @@ function carcass(f: Frame, mat: Material, back = true) {
 }
 
 /** wall_shelf と used_book_shelf の共通部分 */
-function wallShelfBody(o: ObjSpec, f: Frame, ctx: BuildCtx, tiers: number, display: string, fill: number, spine: SpineOptions = {}) {
+function wallShelfBody(f: Frame, ctx: BuildCtx, tiers: number, display: string, fill: number, spine: SpineOptions = {}) {
   const mat = ctx.mats.get('shelfWhite');
   const { W, D, H, group } = f;
   carcass(f, mat);
@@ -143,18 +143,15 @@ function wallShelfBody(o: ObjSpec, f: Frame, ctx: BuildCtx, tiers: number, displ
     fillSpines(f, ctx, xi0, xi1, 0.12, BASE_TOP - 0.12, D / 2 - 0.02, D - BOARD - 0.02, fill, 1, spine);
   }
 
-  if (o.topSign) {
-    group.add(box(ctx.mats.get('ironBlack'), 0.3, 0.1, 0.01, 0, H, D / 2 - 0.08));
-  }
 }
 
 export function wallShelf(o: ObjSpec, f: Frame, ctx: BuildCtx) {
-  wallShelfBody(o, f, ctx, o.tiers ?? 6, o.display ?? 'spine', 0.8);
+  wallShelfBody(f, ctx, o.tiers ?? 6, o.display ?? 'spine', 0.8);
 }
 
 export function usedBookShelf(o: ObjSpec, f: Frame, ctx: BuildCtx) {
   // 古本：隙間なく詰め、くすんだ色にし、ところどころ寝かせた本を混ぜる（10章）
-  wallShelfBody(o, f, ctx, 5, 'spine', 1.0, { muted: true, lying: true });
+  wallShelfBody(f, ctx, 5, 'spine', 1.0, { muted: true, lying: true });
   const top = f.H;
   const props: string[] = o.topProps ?? [];
   const n = props.length;

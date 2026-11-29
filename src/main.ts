@@ -8,6 +8,8 @@ import { Input } from './core/input';
 import { Doors } from './core/doors';
 import { Switcher, type SwitchRequest } from './core/switcher';
 import { LookAround } from './core/lookAround';
+import type { ViewMode } from './core/cameraRig';
+import { ViewSwitch, type ViewSwitchConfig } from './ui/viewSwitch';
 import { buildWorld, type DioramaId } from './world/build';
 import { Materials } from './world/materials';
 import { Player } from './player/player';
@@ -61,6 +63,22 @@ async function start() {
   const look = new LookAround(config, rig);
   /** 一度流れた演出（そのプレイ中は二度と流さない。記録は保存しない） */
   const playedEvents = new Set<string>();
+
+  // 三人称と一人称のスイッチ（右上）。演出のあいだは押せない
+  const vsConfig = config.viewSwitch as ViewSwitchConfig;
+  const viewSwitch = new ViewSwitch(vsConfig);
+  /** プレイヤーが選んでいる視点（見回しの演出のあとは、この視点に戻る） */
+  let chosenMode: ViewMode = 'third';
+  const selectView = (mode: ViewMode) => {
+    if (look.running) return;
+    chosenMode = mode;
+    rig.setMode(mode);
+  };
+  viewSwitch.onSelect = selectView;
+  const viewKey = `Key${vsConfig.pcKey.toUpperCase()}`;
+  window.addEventListener('keydown', (e) => {
+    if (e.code === viewKey && !e.repeat) selectView(chosenMode === 'third' ? 'first' : 'third');
+  });
 
   const interact = config.interact as { radius: number; buttonWidthPx: number; buttonHeightPx: number; pcKey: string };
   const doorButton = new DoorButton(interact.buttonWidthPx, interact.buttonHeightPx);
@@ -118,9 +136,18 @@ async function start() {
     // 初めて2階に上がったときだけ、フェードインと同時に見回しの演出を始める
     if (r.event === 'lookAround' && !playedEvents.has(r.event)) {
       playedEvents.add(r.event);
-      const sp = world[r.to as DioramaId].spawns[r.spawn];
-      look.start(player.root.position, sp.facing);
-      player.root.visible = false;
+      const dio = world[r.to as DioramaId];
+      const sp = dio.spawns[r.spawn];
+      // 見回すのは、出現位置から2歩ほど前（レジが視野に入りすぎないように）。歩けない場所なら出現位置のまま
+      const f = (sp.facing * Math.PI) / 180;
+      const fx = sp.x + Math.sin(f) * look.forwardM;
+      const fz = sp.z - Math.cos(f) * look.forwardM;
+      if (dio.collision.canStand(fx, fz, (config.controls as { playerRadius: number }).playerRadius, doors.open)) {
+        player.place(fx, fz, sp.facing, dio.collision);
+        player.sync(dio.root.position);
+        rig.snapTo(playerGoal(), targetBounds(current));
+      }
+      look.start(sp.facing, chosenMode);
     }
   };
 
@@ -168,6 +195,7 @@ async function start() {
       switcher,
       look,
       enter,
+      selectView,
       current: () => current,
       /** 箱庭の座標で (dx, dz) の向きへ seconds 秒歩かせる（切り替えは起こさない） */
       walk(dx: number, dz: number, seconds: number) {
@@ -274,19 +302,19 @@ async function start() {
       doorButton.show(doors.isOpen(near.id) ? (lb?.close ?? '閉める') : (lb?.open ?? '開ける'), doors.isMoving(near.id));
     } else doorButton.show(null);
 
-    // カメラ。見回しの演出のあいだは、演出がカメラを動かす
-    if (look.running) {
-      if (!look.update(dt)) player.root.visible = true;
-    } else {
-      rig.update(dt, playerGoal(), targetBounds(current));
-    }
+    // カメラ。見回しの演出のあいだは、演出が向きと視点を動かす
+    if (look.running) look.update(dt);
+    rig.update(dt, playerGoal(), targetBounds(current), player.root.position);
+    // 一人称に近いあいだは、プレイヤーの体を隠す
+    player.root.visible = !rig.isFirstPersonish;
+    viewSwitch.show(look.running ? 'first' : chosenMode, look.running);
 
     // 見えている箱庭だけ、植物の揺れなどを動かす
     const now = clock.elapsedTime;
     for (const d of Object.values(world)) if (d.root.visible) d.animate(now);
 
     // 手前の壁を消す（ドールハウス式。7章）。一人称の間は止めて、4つの壁をすべて表示する（9章）
-    const toCam = look.showAllWalls ? null : rig.toCamera(toCamera);
+    const toCam = rig.isFirstPersonish ? null : rig.toCamera(toCamera);
     for (const d of Object.values(world)) {
       if (d.root.visible) d.updateWallHiding(toCam, config.camera.wallHideDot);
     }

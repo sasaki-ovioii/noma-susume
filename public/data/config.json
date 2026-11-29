@@ -23,9 +23,13 @@
   "interact": { "radius": 1.2, "buttonWidthPx": 132, "buttonHeightPx": 48, "pcKey": "E" },
   "door": { "openSec": 0.6, "initial": "closed" },
   "transition": { "fadeOutSec": 0.2, "fadeInSec": 0.3, "cooldownSec": 0.5 },
+  "firstPerson": {
+    "eyeHeight": 1.5, "fovDeg": 60, "pitchLevelsDeg": [-20, 0, 15], "defaultPitchIndex": 1,
+    "toFirstSec": 1.17, "toThirdSec": 1.17
+  },
+  "viewSwitch": { "widthPx": 136, "heightPx": 40, "pcKey": "V", "labelThird": "三人称", "labelFirst": "一人称" },
   "lookAround": {
-    "toFirstPersonSec": 1.17, "sweepSec": 2.8, "backSec": 1.17,
-    "eyeHeight": 1.5, "eyeForwardM": 1.2, "fovDeg": 60, "startLeftDeg": 70, "endRightDeg": 40
+    "startTurnSec": 1.2, "sweepSec": 2.8, "eyeForwardM": 1.2, "startLeftDeg": 70, "endRightDeg": 40
   },
   "showcase": { "season": "winter" },
   "lighting": {
