@@ -13,6 +13,9 @@ import { Materials } from './world/materials';
 import { Player } from './player/player';
 import { Fade } from './ui/fade';
 import { DoorButton } from './ui/doorButton';
+import { Loading } from './ui/loading';
+import { DebugPanel } from './ui/debug';
+import { buildCollisionLines } from './ui/collisionLines';
 
 // 起動、読み込み、毎フレームの処理（3章）
 
@@ -26,9 +29,13 @@ const DEBUG_SPAWN: Record<DioramaId, string> = {
   floor2: 'fromStairs',
 };
 
+const loading = new Loading();
+
 async function start() {
   const container = document.getElementById('app')!;
+  // 読み込むのは JavaScript と JSON 3つだけ（11章）
   const data = await loadGameData();
+  loading.set(0.15);
   const { config, palette, layout } = data;
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug') === '1';
@@ -40,7 +47,7 @@ async function start() {
   const lights = new Lights(scene, config);
   const rig = new CameraRig(config);
   const mats = new Materials(palette);
-  const world = buildWorld(data, mats);
+  const world = await buildWorld(data, mats, (p) => loading.set(0.15 + p * 0.8));
   for (const d of Object.values(world)) {
     d.root.visible = false;
     scene.add(d.root);
@@ -136,12 +143,25 @@ async function start() {
   else enter(current, layout.start.spawn);
   if (debug && params.has('yaw')) rig.rotate(Number(params.get('yaw')) - rig.yaw / DEG);
 
-  // ?debug=1 のときだけ、確認用にゲームの中身を外から触れるようにする（11章のデバッグ表示で使う）
+  // デバッグ表示（11章）：fps などを出し、C キーで当たり判定と切り替え場所の線を出す
+  const debugPanel = debug ? new DebugPanel() : null;
+  const collisionLines = debug ? Object.values(world).map((d) => buildCollisionLines(d)) : [];
+  let showLines = false;
+  if (debug) {
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyC' || e.repeat) return;
+      showLines = !showLines;
+      for (const l of collisionLines) l.visible = showLines;
+    });
+  }
+
+  // ?debug=1 のときだけ、確認用にゲームの中身を外から触れるようにする
   if (debug) {
     (window as unknown as { __game: unknown }).__game = {
       world,
       player,
       rig,
+      renderer,
       doors,
       switcher,
       look,
@@ -177,11 +197,38 @@ async function start() {
     if (visible) clock.getDelta();
   });
 
+  // 3秒間の平均が28fpsを下回ったら、影を切って、画素の密度を1倍に下げる（11章。一度だけ）
+  const g = config.graphics;
+  let lowQuality = false;
+  let fpsFrames = 0;
+  let fpsTime = 0;
+  const checkFps = (dt: number) => {
+    if (lowQuality) return;
+    fpsFrames++;
+    fpsTime += dt;
+    if (fpsTime < g.lowFpsWindowSec) return;
+    const avg = fpsFrames / fpsTime;
+    fpsFrames = 0;
+    fpsTime = 0;
+    if (avg >= g.lowFpsThreshold) return;
+    lowQuality = true;
+    renderer.shadowMap.enabled = false;
+    lights.sun.castShadow = false;
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (m) (Array.isArray(m) ? m : [m]).forEach((x) => (x.needsUpdate = true));
+    });
+    renderer.setPixelRatio(1);
+    onResize();
+  };
+
   const toCamera = new THREE.Vector3();
   const moveDir = new THREE.Vector2();
   const debugHold = debug ? (window as unknown as { __game: { hold: { x: number; y: number } } }).__game.hold : null;
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const rawDt = clock.getDelta();
+    const dt = Math.min(rawDt, 0.1);
+    checkFps(rawDt);
     switcher.update(dt);
     doors.update(dt);
     const dio = world[current];
@@ -242,11 +289,24 @@ async function start() {
       if (d.root.visible) d.updateWallHiding(toCam, config.camera.wallHideDot);
     }
     renderer.render(scene, rig.camera);
+    debugPanel?.update(rawDt, {
+      diorama: current,
+      x: player.x,
+      y: player.y,
+      z: player.z,
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      lines: showLines,
+      lowQuality,
+    });
   }
   renderer.setAnimationLoop(frame);
+  // 組み立てが終わったら、そのまま店の前から始める（タップを待たない）
+  loading.set(1);
+  loading.hide();
 }
 
 start().catch((err) => {
   console.error(err);
-  document.body.textContent = `読み込みに失敗しました：${err instanceof Error ? err.message : err}`;
+  loading.error(`読み込みに失敗しました：${err instanceof Error ? err.message : err}`);
 });

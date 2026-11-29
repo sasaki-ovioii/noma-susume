@@ -33,6 +33,18 @@ docs/SPEC.md と public/data のJSONを読んで、nomaのすゝめ v0.1 を作�
 SPEC.mdの「作る順番」の一段ずつ作り、毎回ブラウザで確認できる状態で止めてください。
 ```
 
+## 動かし方
+
+```sh
+npm install        # 最初の1回だけ。必要な部品を入れる
+npm run dev        # 手元で確認する（表示された Local の URL を開く）
+npm run dev -- --host   # スマホでも確認する（同じ Wi-Fi のスマホで Network の URL を開く）
+npm run build      # 公開用に dist/ へ書き出す
+```
+
+- URLの末尾に `?debug=1` を付けると、fps・今の箱庭・座標・描画回数が出る。C キーで当たり判定と切り替え場所の線が出る。`?debug=1&view=floor2` のように付けると、その箱庭から始められる（street・floor1・stairs・floor2）
+- GitHub Pages には `.github/workflows/deploy.yml` で公開できる（GitHub のリポジトリの Settings → Pages → Source を「GitHub Actions」にして、main に push する）
+
 ## 注意
 
 - お店のロゴ・イラスト・使い方ガイド・メニューブックの再現は、店長の許可をもらってから
