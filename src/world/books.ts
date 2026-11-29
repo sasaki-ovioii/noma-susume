@@ -43,6 +43,17 @@ export class BookBatch {
     b.colors.push(new THREE.Color(color));
   }
 
+  /** 親から見た行列をそのまま渡して足す（表紙の帯など、本に重ねる物に使う） */
+  addMatrix(parent: THREE.Object3D, matrix: THREE.Matrix4, color: string) {
+    let b = this.buckets.get(parent);
+    if (!b) {
+      b = { matrices: [], colors: [] };
+      this.buckets.set(parent, b);
+    }
+    b.matrices.push(matrix.clone());
+    b.colors.push(new THREE.Color(color));
+  }
+
   /** 集めた本を InstancedMesh にして、それぞれの親に入れる */
   flush() {
     const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });

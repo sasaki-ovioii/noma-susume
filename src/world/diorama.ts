@@ -50,6 +50,8 @@ export class Diorama {
   bounds = { x0: 0, x1: 0, z0: 0, z1: 0 };
   /** 店の前から一緒に描かれているとき true */
   viewedFromStreet = false;
+  /** 揺れる物（観葉植物の幹と葉） */
+  private swaying: THREE.Object3D[] = [];
 
   constructor(
     readonly id: string,
@@ -65,6 +67,27 @@ export class Diorama {
     this.root.add(group);
     this.walls.push({ id, group, normal: normal.clone().normalize(), hiddenFromStreet });
     return group;
+  }
+
+  /** 組み立て終わったあとに、揺れる物を集める */
+  collectAnimated() {
+    this.swaying = [];
+    this.root.traverse((o) => {
+      if (o.userData.sway) this.swaying.push(o);
+    });
+  }
+
+  /**
+   * 動く物を動かす（表示しているときだけ呼ぶ。11章：見えない箱庭のアニメーションは止める）。
+   * 観葉植物は4秒に1回、±2°だけゆらゆら揺らす（10章）
+   */
+  animate(time: number) {
+    const amp = (2 * Math.PI) / 180;
+    for (const o of this.swaying) {
+      const p = o.userData.sway.phase as number;
+      o.rotation.z = amp * Math.sin((time / 4) * Math.PI * 2 + p);
+      o.rotation.x = amp * 0.5 * Math.sin((time / 4) * Math.PI * 2 + p + 1.3);
+    }
   }
 
   wallGroup(id: string): THREE.Group | undefined {

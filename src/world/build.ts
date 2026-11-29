@@ -31,5 +31,6 @@ export function buildWorld(data: GameData, mats: Materials): Record<DioramaId, D
     floor2: buildRoom('floor2', L.floor2, off.floor2, ctx, roomOpt),
   };
   ctx.books.flush();
+  for (const d of Object.values(world)) d.collectAnimated();
   return world;
 }

@@ -120,14 +120,18 @@ export function dinosaur(_o: ObjSpec, f: Frame, ctx: BuildCtx) {
 
 /**
  * 観葉植物（10章）。鉢・幹・つぶした多面体の葉。
- * 揺れは6段目で付ける
+ * 幹と葉は鉢の上を支点にしたグループに入れ、userData.sway を付ける（4秒に1回、±2°揺らす。world/build.ts で集める）
  */
 export function plantLarge(o: ObjSpec, f: Frame, ctx: BuildCtx) {
   const g = f.group;
   const potH = 0.4;
   if (o.pot === 'cylinder') g.add(cyl(ctx.mats.get('potDark'), 0.18, 0.18, potH, 0, 0, 0, 12));
   else g.add(cyl(ctx.mats.get('potDark'), 0.22, 0.17, potH, 0, 0, 0, 8));
-  g.add(cyl(ctx.mats.get('trunk'), 0.03, 0.03, 0.5, 0, potH, 0, 6));
+  const sway = new THREE.Group();
+  sway.position.y = potH;
+  sway.userData.sway = { phase: f.rng() * Math.PI * 2 };
+  g.add(sway);
+  sway.add(cyl(ctx.mats.get('trunk'), 0.03, 0.03, 0.5, 0, 0, 0, 6));
   const top = Math.min(o.h ?? 1.6, 1.6);
   const n = 5 + Math.floor(f.rng() * 3);
   const leafGeo = geometry('leaf', () => new THREE.IcosahedronGeometry(1, 0));
@@ -138,11 +142,11 @@ export function plantLarge(o: ObjSpec, f: Frame, ctx: BuildCtx) {
     const leaf = shade(new THREE.Mesh(leafGeo, ctx.mats.get(i % 2 === 0 ? 'leaf' : 'leafLight')));
     leaf.scale.set(s, s * 0.55, s);
     const a = f.rng() * Math.PI * 2;
-    leaf.position.set(Math.cos(a) * 0.12, y, Math.sin(a) * 0.12);
+    leaf.position.set(Math.cos(a) * 0.12, y - potH, Math.sin(a) * 0.12);
     leaf.rotation.set(range(f.rng, -0.4, 0.4), f.rng() * 3, range(f.rng, -0.4, 0.4));
-    g.add(leaf);
+    sway.add(leaf);
   }
-  if (top > 1.0) g.add(cyl(ctx.mats.get('trunk'), 0.02, 0.025, top - 0.9, 0, 0.9, 0, 5));
+  if (top > 1.0) sway.add(cyl(ctx.mats.get('trunk'), 0.02, 0.025, top - 0.9, 0, 0.9 - potH, 0, 5));
 }
 
 /** 何も作らない（area、staff_area は床だけ。床は extraFloors で作る） */

@@ -232,6 +232,10 @@ async function start() {
       rig.update(dt, playerGoal(), targetBounds(current));
     }
 
+    // 見えている箱庭だけ、植物の揺れなどを動かす
+    const now = clock.elapsedTime;
+    for (const d of Object.values(world)) if (d.root.visible) d.animate(now);
+
     // 手前の壁を消す（ドールハウス式。7章）。一人称の間は止めて、4つの壁をすべて表示する（9章）
     const toCam = look.showAllWalls ? null : rig.toCamera(toCamera);
     for (const d of Object.values(world)) {
