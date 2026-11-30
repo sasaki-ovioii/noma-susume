@@ -8,6 +8,8 @@ import { Input } from './core/input';
 import { Doors } from './core/doors';
 import { Switcher, type SwitchRequest } from './core/switcher';
 import { LookAround } from './core/lookAround';
+import { DoorAction, type DoorGestureConfig } from './core/doorAction';
+import { CloseOnEnter, type CloseOnEnterConfig } from './core/closeOnEnter';
 import type { ViewMode } from './core/cameraRig';
 import { ViewSwitch, type ViewSwitchConfig } from './ui/viewSwitch';
 import { buildWorld, type DioramaId } from './world/build';
@@ -63,6 +65,13 @@ async function start() {
   const look = new LookAround(config, rig);
   /** 一度流れた演出（そのプレイ中は二度と流さない。記録は保存しない） */
   const playedEvents = new Set<string>();
+  // ドアに手を伸ばす仕草と、1階に入ったら自分でドアを閉める流れ（8〜9章）
+  const doorAction = new DoorAction(config.doorGesture as DoorGestureConfig, doors, player);
+  const closeOnEnter = new CloseOnEnter(config.closeOnEnter as CloseOnEnterConfig, doorAction, player, rig);
+  /** 今いる箱庭の、そのドアのガラス */
+  const paneOf = (id: string) => world[current].doors.find((d) => d.id === id)?.pane ?? null;
+  /** 自動で進む演出のあいだ（操作・ドアのボタン・切り替えを止める） */
+  const inCutscene = () => look.running || closeOnEnter.running;
 
   // 三人称と一人称のスイッチ（右上）。演出のあいだは押せない
   const vsConfig = config.viewSwitch as ViewSwitchConfig;
@@ -70,7 +79,7 @@ async function start() {
   /** プレイヤーが選んでいる視点（見回しの演出のあとは、この視点に戻る） */
   let chosenMode: ViewMode = 'third';
   const selectView = (mode: ViewMode) => {
-    if (look.running) return;
+    if (inCutscene()) return;
     chosenMode = mode;
     rig.setMode(mode);
   };
@@ -149,6 +158,14 @@ async function start() {
       }
       look.start(sp.facing, chosenMode);
     }
+    // 店の前から1階に入ったら、開いているドアを自分で閉めて、階段の方へ振り返る
+    const sp = world[r.to as DioramaId].spawns[r.spawn];
+    const pane = sp.closeDoor ? paneOf(sp.closeDoor) : null;
+    if (sp.closeDoor && pane && doors.isOpen(sp.closeDoor)) {
+      const t = sp.thenFaceTo ? world[r.to as DioramaId].triggers.find((g) => g.id === sp.thenFaceTo) : undefined;
+      const thenFacing = t ? (Math.atan2(t.x - sp.x, -(t.z - sp.z)) * 180) / Math.PI : sp.facing;
+      closeOnEnter.start(sp.closeDoor, pane, thenFacing);
+    }
   };
 
   /** 近くにあるドア（中心から interact.radius 以内） */
@@ -157,9 +174,10 @@ async function start() {
     return dio.doorSpots.find((s) => Math.hypot(player.x - s.x, player.z - s.z) <= interact.radius) ?? null;
   };
   const pressDoor = () => {
-    if (switcher.busy || look.running) return;
+    if (switcher.busy || inCutscene() || doorAction.running) return;
     const d = nearDoor();
-    if (d) doors.toggle(d.id);
+    const pane = d ? paneOf(d.id) : null;
+    if (d && pane) doorAction.start(d.id, pane);
   };
   doorButton.onPress = pressDoor;
   const pcKey = `Key${interact.pcKey.toUpperCase()}`;
@@ -264,7 +282,7 @@ async function start() {
     const dio = world[current];
 
     // 切り替えと演出のあいだは、操作を受け付けない
-    input.enabled = !switcher.busy && !look.running;
+    input.enabled = !switcher.busy && !inCutscene() && !doorAction.holding;
 
     // カメラの左右の回転と、縦の角度（7章）
     rig.rotate(input.takeYawDeg());
@@ -282,10 +300,12 @@ async function start() {
     // 画面の奥 = (-sin yaw, -cos yaw)、画面の右 = (cos yaw, -sin yaw)
     moveDir.set(m.x * cy - m.y * sy, -m.x * sy - m.y * cy);
     player.update(dt, moveDir, dio.collision, doors.open);
+    closeOnEnter.update(dt);
+    doorAction.update(dt);
     player.sync(dio.root.position);
 
     // 切り替え場所に入ったら、次の箱庭へ（9章）
-    if (switcher.ready && !look.running) {
+    if (switcher.ready && !inCutscene()) {
       for (const t of dio.triggers) {
         const inside = Math.abs(player.x - t.x) <= t.w / 2 && Math.abs(player.z - t.z) <= t.d / 2;
         if (!inside) continue;
@@ -296,10 +316,10 @@ async function start() {
     }
 
     // 入口のドアのボタン（近づくと出る。開いていれば「閉める」）
-    const near = !switcher.busy && !look.running ? nearDoor() : null;
+    const near = !switcher.busy && !inCutscene() ? nearDoor() : null;
     if (near) {
       const lb = doorLabels.get(near.id);
-      doorButton.show(doors.isOpen(near.id) ? (lb?.close ?? '閉める') : (lb?.open ?? '開ける'), doors.isMoving(near.id));
+      doorButton.show(doors.isOpen(near.id) ? (lb?.close ?? '閉める') : (lb?.open ?? '開ける'), doors.isMoving(near.id) || doorAction.running);
     } else doorButton.show(null);
 
     // カメラ。見回しの演出のあいだは、演出が向きと視点を動かす
@@ -307,7 +327,7 @@ async function start() {
     rig.update(dt, playerGoal(), targetBounds(current), player.root.position);
     // 一人称に近いあいだは、プレイヤーの体を隠す
     player.root.visible = !rig.isFirstPersonish;
-    viewSwitch.show(look.running ? 'first' : chosenMode, look.running);
+    viewSwitch.show(look.running ? 'first' : chosenMode, inCutscene());
 
     // 見えている箱庭だけ、植物の揺れなどを動かす
     const now = clock.elapsedTime;

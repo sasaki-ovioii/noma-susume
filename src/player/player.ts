@@ -26,6 +26,11 @@ const BOB = 0.02;
 /** 脚を1往復させるあいだに進む距離（書かれていないので、見た目で決めた値） */
 const STRIDE = 1.1;
 
+const DOWN = new THREE.Vector3(0, -1, 0);
+const _v = new THREE.Vector3();
+const _d = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+
 export class Player {
   readonly root = new THREE.Group();
   private readonly body = new THREE.Group();
@@ -40,6 +45,11 @@ export class Player {
   heading = 0;
   private phase = 0;
   private swing = 0;
+  /** 腕（肩を支点にして回す。-x 側が [0]、+x 側が [1]） */
+  private readonly arms: THREE.Group[] = [];
+  /** ドアに手を伸ばす先（ワールドの座標）と、伸ばしている割合（0〜1） */
+  private readonly reachTarget = new THREE.Vector3();
+  private reachAmount = 0;
 
   constructor(
     mats: Materials,
@@ -60,10 +70,12 @@ export class Player {
     }
     this.body.add(box(cloth, b.torsoW, b.torsoH, b.torsoD, 0, b.legH, 0));
     for (const s of [-1, 1]) {
-      const x = s * (b.torsoW / 2 + b.armW / 2);
-      const top = b.legH + b.torsoH - 0.03;
-      this.body.add(box(cloth, b.armW, b.armH, b.armW, x, top - b.armH, 0));
-      this.body.add(box(skin, b.armW * 0.9, b.handH, b.armW * 0.9, x, top - b.armH - b.handH, 0));
+      const arm = new THREE.Group();
+      arm.position.set(s * (b.torsoW / 2 + b.armW / 2), b.legH + b.torsoH - 0.03, 0);
+      arm.add(box(cloth, b.armW, b.armH, b.armW, 0, -b.armH, 0));
+      arm.add(box(skin, b.armW * 0.9, b.handH, b.armW * 0.9, 0, -b.armH - b.handH, 0));
+      this.body.add(arm);
+      this.arms.push(arm);
     }
     // 頭は少し大きめの球。てっぺんが身長1.6mになるように、胴に少しめり込ませる
     this.body.add(sphere(skin, b.headR, 0, b.height - b.headR, 0, 12));
@@ -98,11 +110,7 @@ export class Player {
       this.z = p.z;
       this.groundY = ground.groundY(this.x, this.z, openDoors) ?? this.groundY;
       // 歩いている方向へ、なめらかに体を向ける（1秒あたり turnSpeedRad まで）
-      const target = Math.atan2(dir.x, dir.y);
-      let diff = target - this.heading;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const maxTurn = c.turnSpeedRad * dt;
-      this.heading += Math.max(-maxTurn, Math.min(maxTurn, diff));
+      this.turnToward(Math.atan2(dir.x, dir.y), dt);
     }
     // 段の高さが変わったら、0.1秒くらいで追いつく（坂のときはほぼそのまま）
     this.y += (this.groundY - this.y) * Math.min(1, dt * 20);
@@ -117,9 +125,42 @@ export class Player {
     this.body.position.y = Math.abs(Math.sin(this.phase * Math.PI * 2)) * BOB * this.swing;
   }
 
+  /** 体を向ける向き（ラジアン）へ、1秒あたり turnSpeedRad までの速さで近づける */
+  turnToward(target: number, dt: number) {
+    const c = this.config.controls as { turnSpeedRad: number };
+    let diff = target - this.heading;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const maxTurn = c.turnSpeedRad * dt;
+    this.heading += Math.max(-maxTurn, Math.min(maxTurn, diff));
+  }
+
+  /** ワールドの点 (x, z) の方を向くための heading */
+  headingTo(wx: number, wz: number) {
+    return Math.atan2(wx - this.root.position.x, wz - this.root.position.z);
+  }
+
+  /** ドアに手を伸ばす（8章）。target はワールドの座標、amount は伸ばしている割合（0 で下ろす） */
+  setReach(target: THREE.Vector3, amount: number) {
+    this.reachTarget.copy(target);
+    this.reachAmount = amount;
+  }
+
   /** 箱庭の原点（offset）を足して、見た目の位置を合わせる */
   sync(offset: THREE.Vector3) {
     this.root.position.set(offset.x + this.x, offset.y + this.y, offset.z + this.z);
     this.root.rotation.y = this.heading;
+    this.poseArms();
+  }
+
+  /** 手を伸ばす先に近い側の腕を、肩からその点の方へ向ける。もう一方の腕は下ろしたまま */
+  private poseArms() {
+    for (const a of this.arms) a.quaternion.identity();
+    if (this.reachAmount <= 0) return;
+    this.root.updateMatrixWorld(true);
+    const local = this.body.worldToLocal(_v.copy(this.reachTarget));
+    const arm = this.arms[local.x >= 0 ? 1 : 0];
+    _d.copy(local).sub(arm.position).normalize();
+    _q.setFromUnitVectors(DOWN, _d);
+    arm.quaternion.identity().slerp(_q, this.reachAmount);
   }
 }

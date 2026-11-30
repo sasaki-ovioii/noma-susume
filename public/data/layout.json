@@ -102,7 +102,7 @@
         {"id": "f1_entrance", "type": "floor_mat", "label": "入口（玄関マット。引き戸の前）", "x": 1.28, "z": 2.331, "w": 2.0, "d": 0.59, "h": 0.01, "walkable": true},
         {"id": "f1_guide", "type": "usage_guide", "label": "使い方ガイド（入ってすぐ左の壁。ガラス戸から1.29m）", "x": 0.01, "z": 1.331, "y": 1.5, "w": 0.6, "h": 0.8, "facing": 90, "wall": "west"}
       ],
-      "spawns": {"fromStreet": {"x": 1.28, "z": 1.921, "facing": 0}, "fromStairs": {"x": 0.9125, "z": 0.6, "facing": 180}},
+      "spawns": {"fromStreet": {"x": 1.28, "z": 1.921, "facing": 180, "cameraFront": true, "closeDoor": "mainDoor", "thenFaceTo": "t_f1_up"}, "fromStairs": {"x": 0.9125, "z": 0.6, "facing": 180}},
       "triggers": [
         {"id": "t_f1_out", "to": "street", "spawn": "fromFloor1", "x": 1.28, "z": 2.721, "w": 1.8, "d": 0.4, "needsDoorOpen": "mainDoor"},
         {"id": "t_f1_up", "to": "stairs", "spawn": "fromFloor1", "x": 0.9125, "z": -0.6, "w": 1.825, "d": 0.8}

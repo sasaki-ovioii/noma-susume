@@ -81,6 +81,10 @@ export interface SpawnSpec {
   facing: number;
   /** true なら、入ったときにカメラを向き（facing）の正面に合わせる（2階に上がったとき。9章） */
   cameraFront?: boolean;
+  /** このドアが開いていたら、入ったあとに自分で閉める（1階に店の前から入ったとき。9章） */
+  closeDoor?: string;
+  /** ドアを閉めたあとに向く先（その箱庭の triggers の id。その中心の方を向く） */
+  thenFaceTo?: string;
 }
 
 export interface TriggerSpec {
