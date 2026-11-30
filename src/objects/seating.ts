@@ -73,13 +73,12 @@ export function chair(o: ObjSpec, f: Frame, ctx: BuildCtx) {
   const backH = H - CHAIR_SEAT;
 
   if (style.startsWith('y_chair')) {
-    // 弓形の細い背もたれ（横に寝かせた半円の輪）と、真ん中の板
+    // 弓形の細い背もたれ（横に寝かせた半円の輪。後ろ側へふくらむ）と、それを支える左右の柱
     const arc = torus(mat, W / 2 - 0.02, 0.015, Math.PI);
-    arc.rotation.x = Math.PI / 2;
-    arc.position.set(0, H - 0.08, 0.02);
+    arc.rotation.x = -Math.PI / 2;
+    arc.position.set(0, H - 0.08, -0.02);
     group.add(arc);
-    group.add(box(mat, 0.08, backH - 0.08, 0.02, 0, CHAIR_SEAT, backZ));
-    for (const s of [-1, 1]) group.add(box(mat, 0.025, backH - 0.08, 0.025, s * (W / 2 - 0.03), CHAIR_SEAT, 0.02));
+    for (const s of [-1, 1]) group.add(box(mat, 0.025, backH - 0.08, 0.025, s * (W / 2 - 0.03), CHAIR_SEAT, -0.02));
   } else if (style === 'spindle_dark') {
     // 背もたれに縦の棒が並ぶ
     group.add(box(mat, W, 0.05, 0.03, 0, H - 0.05, backZ));

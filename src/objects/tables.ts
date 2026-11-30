@@ -18,7 +18,6 @@ export function table(o: ObjSpec, f: Frame, ctx: BuildCtx) {
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) group.add(box(mat, 0.04, H - TOP, 0.04, sx * (W / 2 - 0.05), 0, sz * (D / 2 - 0.05)));
   }
-  if (o.menuBook) group.add(box(ctx.mats.get('menuBlue'), MENU.w, MENU.t, MENU.d, 0, H, 0));
   if (o.basketUnder) basketMesh(f, ctx, BASKET.w, BASKET.d, BASKET.h, 0, 0);
 }
 
@@ -64,8 +63,9 @@ export function basket(_o: ObjSpec, f: Frame, ctx: BuildCtx) {
   basketMesh(f, ctx, f.W, f.D, f.H, 0, 0);
 }
 
-export function menuBook(_o: ObjSpec, f: Frame, ctx: BuildCtx) {
-  f.group.add(box(ctx.mats.get('menuBlue'), MENU.w, MENU.t, MENU.d, 0, 0, 0));
+/** メニューブック。color は表紙の色（palette のキー。ベージュの menuBeige と青の menuBlue） */
+export function menuBook(o: ObjSpec, f: Frame, ctx: BuildCtx) {
+  f.group.add(box(ctx.mats.get(o.color ?? 'menuBlue'), MENU.w, MENU.t, MENU.d, 0, 0, 0));
 }
 
 /** レジ。platformY の分だけ上げた台の上に置く。正面（客側）が +z */

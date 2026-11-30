@@ -118,7 +118,7 @@ noma-susume/
 | --- | --- |
 | 店の前 | facadeCream（外壁）、brickTan（建物の端のレンガの柱）、signWhite・signFrame（看板の地と枠）、logoNoma・logoBooks（看板の「noma」「books」の文字）、awning（日よけ。ダンスカフェの前も）、deckWood（入口の段とデッキ）、handrailWood（手すりの木。階段も）、sidewalkTile（店の前のタイル）、pavingRed・pavingGrey（歩道の舗装。2色をまだらに）、road（車道）、neighborPlain（左隣の建物）、neighborWood・neighborDoor・frostedGlass・neighborTile（1階の右半分のダンスカフェの板張り・扉の枠・すりガラス・前の白いタイル）、pole（電柱）、glass（ガラス。不透明度0.3） |
 | 1階・階段 | wallWhite（壁。2階も）、stairTread・stairNosing（階段の段と、段の先の金属）、benchWood（1階のベンチ）、shelfWhite（白い本棚。2階も）、lightWood（階段と踊り場の棚板、窓際カウンター、レジ、絵本コーナーの棚）、globeLight（階段の球形のライト） |
-| 2階 | floorConcrete（床。1階も仮でこの色）、floorMat（1階の玄関マット）、darkWood（中央の島の棚、濃い木の椅子）、oak（テーブル、展示棚、オーク色の椅子、時計と額の枠）、softWood（木の小テーブル）、sofaBeige（ソファー）、cushionBlue・cushionWhite（クッション）、leaf・leafLight・trunk・potDark（観葉植物）、rattan（かご）、windowFrame（窓枠）、curtainSheer（白い半透明のカーテン。不透明度0.75）、curtainBeige・curtainGrey（両端の厚手のカーテン。グレーは絵本コーナー）、menuBlue（メニューブックの表紙）、canvasWhite（布のポケットのラック）、applianceWhite（エアコン、時計の文字盤、キッチンの調理台）、doorGrey・exitGreen（閉じたドアと非常口の緑の表示。仮）、pandaBlack（パンダのクッションの黒い模様）、dinoBlue・dinoYellow・dinoRed（恐竜のぬいぐるみ）、seasonTree・seasonOrnament・seasonMug（展示棚の冬の小物。10章の色） |
+| 2階 | floorConcrete（床。1階も仮でこの色）、floorMat（1階の玄関マット）、darkWood（中央の島の棚、濃い木の椅子）、oak（テーブル、展示棚、オーク色の椅子、時計と額の枠）、softWood（木の小テーブル）、sofaBeige（ソファー）、cushionBlue・cushionWhite（クッション）、leaf・leafLight・trunk・potDark（観葉植物）、rattan（かご）、windowFrame（窓枠）、curtainSheer（白い半透明のカーテン。不透明度0.75）、curtainBeige・curtainGrey（両端の厚手のカーテン。グレーは絵本コーナー）、menuBeige・menuBlue（メニューブックの表紙。ベージュと青）、canvasWhite（布のポケットのラック）、applianceWhite（エアコン、時計の文字盤、キッチンの調理台）、doorGrey・exitGreen（閉じたドアと非常口の緑の表示。仮）、pandaBlack（パンダのクッションの黒い模様）、dinoBlue・dinoYellow・dinoRed（恐竜のぬいぐるみ）、seasonTree・seasonOrnament・seasonMug（展示棚の冬の小物。10章の色） |
 | 共通 | ironBlack（ガラスの枠、手すりの鉄、吊り下げライトの笠、スピーカー、黒い小テーブル、黒い椅子、ブックスタンド）、spotWarm（吊り下げライトの笠の内側）、background（背景、切り替えのフェード）、player・skin・pants（プレイヤーの服・肌・ずぼん）、books（本の色。10色から選ぶ） |
 
 **プレイヤーの見た目**
@@ -177,13 +177,13 @@ noma-susume/
 | island\_shelf | 両面の棚（濃い木） | darkWood。東西の両面に棚板3段。faces は各面のジャンル（奥半分、手前半分の順）。topSlope が true なら、上の段を斜めの台にして雑誌の表紙を見せて並べ、下の2段は背表紙 |
 | display\_shelf | 展示棚（オーク色） | oak の箱型の棚で、両面とも開いている。tiers の段数。本は黒い針金のブックスタンドで立てて表紙を見せる（10章） |
 | usage\_guide | 使い方ガイド | 白い板に、BUY・CAFE・READ の3つの見出しと短い説明の文字だけを書く（絵は入れない。10章）。standing が true なら小さな台で立て、そうでなければ壁に貼る |
-| sofa | ソファー | sofaBeige。座面の高さ0.42m。背もたれは facing の反対側の辺に立てる。seats の数だけ座面を分け、背もたれの前に cushionBlue と cushionWhite の小さなクッションを交互に置く |
+| sofa | ソファー | sofaBeige。座面の高さ0.42m。背もたれは facing の反対側の辺に立てる。seats の数だけ座面を分け、背もたれの前に cushionBlue と cushionWhite の小さなクッションを交互に置く。背もたれの厚さは0.14m、座面の奥行きは d から背もたれを引いた分（2階のソファーは、座れるように見える奥行き0.638m。もとの0.29mの2.2倍） |
 | small\_table | ソファー席の小テーブル | style が wood なら softWood の、脚1本の四角い小さなテーブル。black なら ironBlack の、背もたれのない小さな椅子のような形（座面と4本脚） |
-| table | テーブル | oak。天板の厚さ0.04m、脚4本。menuBook が true なら天板にメニューブック、basketUnder が true なら下にかごを置く |
-| chair | 椅子 | 座面の高さ0.45m。背もたれは facing の反対側。style で形と色を変える：y\_chair（oak。弓形の細い背もたれ）、y\_chair\_dark（darkWood の同じ形）、bentwood\_black（ironBlack の曲げ木。丸い座面と輪の背もたれ）、bentwood\_oak（oak の曲げ木）、spindle\_dark（darkWood。背もたれに縦の棒が並ぶ）、simple\_oak（lightWood。四角い背もたれ） |
+| table | テーブル | oak。天板の厚さ0.04m、脚4本。basketUnder が true なら下にかごを置く |
+| chair | 椅子 | 座面の高さ0.45m。背もたれは facing の反対側。style で形と色を変える：y\_chair（oak。弓形の細い背もたれ。横に寝かせた半円の輪が後ろへふくらみ、左右の柱2本で支える）、y\_chair\_dark（darkWood の同じ形）、bentwood\_black（ironBlack の曲げ木。丸い座面と輪の背もたれ）、bentwood\_oak（oak の曲げ木）、spindle\_dark（darkWood。背もたれに縦の棒が並ぶ）、simple\_oak（lightWood。四角い背もたれ） |
 | counter | 窓際カウンター | lightWood。窓に沿った長い天板（高さ0.72m）と脚 |
 | basket | かご | rattan。上が少し広がった8角形の円柱 |
-| menu\_book | メニューブック | menuBlue の薄い箱（0.30×0.21×0.02m）。文字や刺しゅうは入れない |
+| menu\_book | メニューブック | 薄い箱（0.30×0.21×0.02m）。color は表紙の色で、menuBeige（ベージュ。実物はこちらが多い）か menuBlue（青）。文字や刺しゅうは入れない。2階の席には1席に1冊ずつ置く（テーブル席は椅子の前の天板、ソファー席はその前の小テーブル、窓際カウンターは椅子の正面）。ベージュと青が隣どうしで交互になるように並べる |
 | pendant\_light | 吊り下げライト | ironBlack の半球の笠（半径0.16m）を y の高さに吊る。天井（2.7m）まで細いコード。笠の内側を spotWarm で光らせる（光源は置かない） |
 | speaker | スピーカー | ironBlack の角の丸い箱（幅0.20×高さ0.09×奥行き0.05m）。Bose SoundLink Flex に似せた形 |
 | clock | 時計 | 壁に貼った薄い円柱。oak の縁、applianceWhite の文字盤、黒い針2本 |
