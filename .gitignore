@@ -11,3 +11,6 @@ dist/
 npm-debug.log*
 .env
 .env.*
+
+# 参考画像（商品ページや写真。公開しないので記録しない）
+ref/
