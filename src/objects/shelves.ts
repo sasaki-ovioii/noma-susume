@@ -95,8 +95,9 @@ export function fillFaceout(
     const h = Math.min(size.h * range(f.rng, 0.95, 1.05), gap - 0.04);
     const t = range(f.rng, 0.02, 0.03);
     // 傾けた分だけ、本の下の端が棚板に乗るように少し上げる
+    // 後ろに傾けてから、裏の面（dir = -1）は向きを反対にする。傾きはどちらの面も「後ろ」へ
     addCoverBook(f, ctx, { x: x0 + step * (i + 0.5), y: y + (h / 2) * Math.cos(tilt), z }, { x: w, y: h, z: t }, {
-      x: -tilt * dir,
+      x: -tilt,
       y: dir < 0 ? Math.PI : 0,
     });
   }
