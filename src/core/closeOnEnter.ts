@@ -3,8 +3,9 @@ import type { DoorAction } from './doorAction';
 import type { Player } from '../player/player';
 import type * as THREE from 'three';
 
-// 店の前から1階に入ったときの流れ（9章）。ドアの方を向いて現れ、自分で手を伸ばしてドアを閉め、
-// それから階段の方へ振り返る（カメラも一緒に回る）。そのあと操作できるようになる。
+// 入口のドアを通ったときの流れ（8章）。ドアの方を向いて現れ、自分で手を伸ばしてドアを閉め、
+// それから振り返る（1階では階段の方へ、カメラも一緒に回る。店の前では通りの方へ、カメラはそのまま）。
+// そのあと操作できるようになる。
 // 「ドアは閉めよう」と言葉で言わずに、閉めるのが当たり前のこととして見せる
 
 export interface CloseOnEnterConfig {
@@ -27,6 +28,7 @@ export class CloseOnEnter {
   private yawDiff = 0;
   private fromHeading = 0;
   private headingDiff = 0;
+  private turnCamera = true;
 
   constructor(
     private readonly c: CloseOnEnterConfig,
@@ -40,7 +42,8 @@ export class CloseOnEnter {
   }
 
   /** 始める。thenFacing は、閉めたあとに向く向き（度。0=奥, 90=右） */
-  start(doorId: string, pane: THREE.Object3D, thenFacing: number) {
+  start(doorId: string, pane: THREE.Object3D, thenFacing: number, turnCamera = true) {
+    this.turnCamera = turnCamera;
     this.doorId = doorId;
     this.pane = pane;
     this.thenFacing = thenFacing;
@@ -74,7 +77,7 @@ export class CloseOnEnter {
       // 3. 体とカメラを一緒に、階段の方へ回す
       const s = ease(Math.min(1, this.t / this.c.turnSec));
       this.player.heading = this.fromHeading + this.headingDiff * s;
-      this.rig.yaw = this.fromYaw + this.yawDiff * s;
+      if (this.turnCamera) this.rig.yaw = this.fromYaw + this.yawDiff * s;
       if (s >= 1) this.phase = 'idle';
     }
   }

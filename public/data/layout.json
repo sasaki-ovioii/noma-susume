@@ -70,7 +70,7 @@
         {"id": "sw_bike1", "type": "bike", "label": "自転車", "x": 5.5, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72},
         {"id": "sw_bike2", "type": "bike", "label": "自転車", "x": 6.3, "z": 2.9, "facing": 0, "w": 0.56, "d": 1.72}
       ],
-      "spawns": {"start": {"x": 1.2, "z": 4.8, "facing": 0}, "fromFloor1": {"x": 1.28, "z": 0.6, "facing": 180}},
+      "spawns": {"start": {"x": 1.2, "z": 4.8, "facing": 0}, "fromFloor1": {"x": 1.28, "z": 0.6, "facing": 0, "cameraFront": true, "closeDoor": "mainDoor", "thenFacing": 180, "cameraTurns": false}},
       "triggers": [
         {"id": "t_sw_in", "to": "floor1", "spawn": "fromStreet", "x": 1.28, "z": 0.12, "w": 1.8, "d": 0.24, "needsDoorOpen": "mainDoor"}
       ],

@@ -85,6 +85,10 @@ export interface SpawnSpec {
   closeDoor?: string;
   /** ドアを閉めたあとに向く先（その箱庭の triggers の id。その中心の方を向く） */
   thenFaceTo?: string;
+  /** ドアを閉めたあとに向く向き（度。thenFaceTo がないとき） */
+  thenFacing?: number;
+  /** false なら、振り返るときにカメラは回さない（店の前。左右の回転の制限があるため） */
+  cameraTurns?: boolean;
 }
 
 export interface TriggerSpec {

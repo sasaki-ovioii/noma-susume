@@ -79,15 +79,11 @@ export class LookAround {
       this.setRel(-c.startLeftDeg + (c.startLeftDeg + c.endRightDeg) * s);
       return true;
     }
-    if (this.returnMode === 'first') {
-      // 一人称を選んでいるときは、見回した向きのまま一人称で遊び始める
-      this.time = -1;
-      return false;
-    }
-    // 3. 三人称へ：カメラを演出の前の距離・角度・画角へ戻しながら、向きも正面へ戻す
+    // 3. 戻る：向きを正面へ戻す（演出が終わったと分かるように、一人称のときも戻す）。
+    // 三人称を選んでいるときは、カメラも演出の前の距離・角度・画角へ戻す
     const t3 = t2 + this.toThirdSec;
     if (t < t3) {
-      this.rig.setMode('third');
+      if (this.returnMode === 'third') this.rig.setMode('third');
       this.setRel(c.endRightDeg * (1 - ease((t - t2) / this.toThirdSec)));
       return true;
     }

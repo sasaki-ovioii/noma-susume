@@ -158,13 +158,13 @@ async function start() {
       }
       look.start(sp.facing, chosenMode);
     }
-    // 店の前から1階に入ったら、開いているドアを自分で閉めて、階段の方へ振り返る
+    // 入口のドアを通ったら、開いているドアを自分で閉めて振り返る（1階では階段の方へ、店の前では通りの方へ）
     const sp = world[r.to as DioramaId].spawns[r.spawn];
     const pane = sp.closeDoor ? paneOf(sp.closeDoor) : null;
     if (sp.closeDoor && pane && doors.isOpen(sp.closeDoor)) {
       const t = sp.thenFaceTo ? world[r.to as DioramaId].triggers.find((g) => g.id === sp.thenFaceTo) : undefined;
-      const thenFacing = t ? (Math.atan2(t.x - sp.x, -(t.z - sp.z)) * 180) / Math.PI : sp.facing;
-      closeOnEnter.start(sp.closeDoor, pane, thenFacing);
+      const thenFacing = t ? (Math.atan2(t.x - sp.x, -(t.z - sp.z)) * 180) / Math.PI : (sp.thenFacing ?? sp.facing);
+      closeOnEnter.start(sp.closeDoor, pane, thenFacing, sp.cameraTurns !== false);
     }
   };
 

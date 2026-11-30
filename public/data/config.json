@@ -23,7 +23,7 @@
   "interact": { "radius": 1.2, "buttonWidthPx": 132, "buttonHeightPx": 48, "pcKey": "E" },
   "door": { "openSec": 0.6, "initial": "closed" },
   "doorGesture": { "reachSec": 0.3, "lowerSec": 0.3, "handHeight": 1.05 },
-  "closeOnEnter": { "waitSec": 0.3, "turnSec": 0.9 },
+  "closeOnEnter": { "waitSec": 0.3, "turnSec": 1.1 },
   "transition": { "fadeOutSec": 0.2, "fadeInSec": 0.3, "cooldownSec": 0.5 },
   "firstPerson": {
     "eyeHeight": 1.5, "fovDeg": 60, "pitchLevelsDeg": [-20, 0, 15], "defaultPitchIndex": 1,
