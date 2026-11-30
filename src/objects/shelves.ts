@@ -146,7 +146,8 @@ function wallShelfBody(f: Frame, ctx: BuildCtx, tiers: number, display: string, 
 }
 
 export function wallShelf(o: ObjSpec, f: Frame, ctx: BuildCtx) {
-  wallShelfBody(f, ctx, o.tiers ?? 6, o.display ?? 'spine', 0.8);
+  // fill は本の背を並べる割合（左から。省くと8割で、右に少し空きができる）
+  wallShelfBody(f, ctx, o.tiers ?? 6, o.display ?? 'spine', o.fill ?? 0.8);
 }
 
 export function usedBookShelf(o: ObjSpec, f: Frame, ctx: BuildCtx) {
