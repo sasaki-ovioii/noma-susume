@@ -125,10 +125,12 @@ export interface StairWallSpec {
   z1: number;
   height: number;
   /**
-   * 壁の上を斜めにした塊にする（入って右の壁）。y0 は (x0,z0) の端の高さ、y1 は (x1,z1) の端の高さ。
-   * 塊は壁の外側へ outward m 広がり、上の面がなだらかな斜面になる
+   * 壁の上の端から、外側へ斜めに倒した板を伸ばす（入って右の壁A）。
+   * 板は、壁の線から外側へ reach m 離れたところで、高さ topY（2階の床の高さ）に届く
    */
-  slopeTop?: { y0: number; y1: number; outward: number };
+  lean?: { reach: number; topY: number };
+  /** この壁の上の端を、lean のある壁（id）の斜めの板の縁に合わせる（壁B。板とのあいだのすき間を埋める） */
+  topUnder?: string;
 }
 
 export interface StairsSpec {

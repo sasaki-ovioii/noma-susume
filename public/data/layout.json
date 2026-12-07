@@ -110,41 +110,41 @@
     },
     "stairs": {
       "name": "階段",
-      "note": "1階から踊り場まで9段（確実）、踊り場から2階まで6段（目分量）。2階の床の高さ2.88mは仮",
+      "note": "1階から踊り場まで9段、踊り場から2階まで9段。段の高さは踏み面の奥行きと同じ0.26m（踊り場のデザインの都合）。2階の床の高さ4.68mは仮",
       "width": 1.825,
-      "rise": 0.192,
+      "rise": 0.26,
       "run": 0.26,
       "flights": [
         {"id": "lower", "from": {"x": 0.9125, "z": 0.0, "y": 0.0}, "dir": "north", "steps": 9, "x0": 0.0, "x1": 1.825, "z0": -2.34, "z1": 0.0},
-        {"id": "landing", "y": 1.73, "x0": 0.0, "x1": 1.825, "z0": -4.165, "z1": -2.34},
-        {"id": "upper", "from": {"x": 1.825, "z": -3.2525, "y": 1.73}, "dir": "east", "steps": 6, "x0": 1.825, "x1": 3.385, "z0": -4.165, "z1": -2.34}
+        {"id": "landing", "y": 2.34, "x0": 0.0, "x1": 1.825, "z0": -4.165, "z1": -2.34},
+        {"id": "upper", "from": {"x": 1.825, "z": -3.2525, "y": 2.34}, "dir": "east", "steps": 9, "x0": 1.825, "x1": 4.165, "z0": -4.165, "z1": -2.34}
       ],
-      "topY": 2.88,
+      "topY": 4.68,
       "floors": [
         {"id": "foot", "label": "1階側の上り口", "y": 0.0, "x0": 0.0, "x1": 1.825, "z0": 0.0, "z1": 1.0},
-        {"id": "top", "label": "2階側の出口", "y": 2.88, "x0": 3.385, "x1": 3.985, "z0": -4.165, "z1": -2.34}
+        {"id": "top", "label": "2階側の出口", "y": 4.68, "x0": 4.165, "x1": 4.765, "z0": -4.165, "z1": -2.34}
       ],
       "walls": [
-        {"id": "w_west", "x0": 0.0, "z0": 1.0, "x1": 0.0, "z1": -4.165, "height": 4.6, "note": "展示本を掛ける壁"},
-        {"id": "w_north", "x0": 0.0, "z0": -4.165, "x1": 3.985, "z1": -4.165, "height": 4.6, "note": "チラシの一角"},
-        {"id": "w_inner", "x0": 1.825, "z0": 0.0, "x1": 1.825, "z1": -2.34, "height": 4.6, "slopeTop": {"y0": 1.5, "y1": 2.88, "outward": 1.56}, "note": "下の階段の右側。高さ1.5mの壁の上端から、2階の床の高さまでなだらかな斜面（上の階段の下を埋める塊）。上の階段の下は通れない"},
-        {"id": "w_upper_south", "x0": 1.825, "z0": -2.34, "x1": 3.385, "z1": -2.34, "height": 4.6}
+        {"id": "w_west", "x0": 0.0, "z0": 1.0, "x1": 0.0, "z1": -4.165, "height": 6.38, "note": "展示本を掛ける壁"},
+        {"id": "w_north", "x0": 0.0, "z0": -4.165, "x1": 4.765, "z1": -4.165, "height": 6.38, "note": "チラシの一角"},
+        {"id": "w_inner", "x0": 1.825, "z0": 0.0, "x1": 1.825, "z1": -2.34, "height": 3.69, "note": "壁A：下の階段の右側。高さは踊り場から1.35m。上の端から、外側へ斜めに倒した板を、上の階段の上りきった端の真上（2階の床の高さ）まで伸ばす。上の階段の下は通れない", "lean": {"reach": 2.34, "topY": 4.68}},
+        {"id": "w_upper_south", "x0": 1.825, "z0": -2.34, "x1": 4.165, "z1": -2.34, "height": 6.38, "topUnder": "w_inner", "note": "壁B：上の階段の手すり側。床から、壁Aの斜めの板の縁までを埋める"}
       ],
       "objects": [
         {"id": "st_books", "type": "book_ledges", "label": "階段の壁の展示本", "wall": "w_west", "rows": 2, "z0": -0.3, "z1": -2.14, "heightsAboveStep": [1.05, 1.45], "booksPerRow": 5, "showpiece": true},
-        {"id": "st_landshelf", "type": "landing_shelf", "label": "踊り場の棚板（2段）", "wall": "w_west", "z0": -2.39, "z1": -2.94, "y": 1.73, "heights": [1.0, 1.35], "showpiece": true},
-        {"id": "st_morning", "type": "morning_board", "label": "モーニングサービスの案内（黒い板）", "wall": "w_north", "x": 1.37, "y": 3.03, "w": 0.32, "h": 0.45, "showpiece": true},
-        {"id": "st_plant", "type": "plant_large", "label": "観葉植物（踊り場の隅）", "x": 0.22, "z": -3.945, "w": 0.4, "d": 0.4, "h": 1.4, "y": 1.73, "pot": "cylinder", "showpiece": true},
+        {"id": "st_landshelf", "type": "landing_shelf", "label": "踊り場の棚板（2段）", "wall": "w_west", "z0": -2.39, "z1": -2.94, "y": 2.34, "heights": [1.0, 1.35], "showpiece": true},
+        {"id": "st_morning", "type": "morning_board", "label": "モーニングサービスの案内（黒い板）", "wall": "w_north", "x": 1.37, "y": 3.64, "w": 0.32, "h": 0.45, "showpiece": true},
+        {"id": "st_plant", "type": "plant_large", "label": "観葉植物（踊り場の隅）", "x": 0.22, "z": -3.945, "w": 0.4, "d": 0.4, "h": 1.4, "y": 2.34, "pot": "cylinder", "showpiece": true},
         {"id": "st_flyers", "type": "flyers", "label": "チラシの一角", "wall": "w_north", "x0": 2.125, "x1": 3.225, "aboveStep": [1.0, 1.7], "count": 12, "showpiece": true},
-        {"id": "st_globe1", "type": "globe_light", "label": "球形の吊り下げライト", "x": 0.9125, "z": -1.2, "y": 3.6, "radius": 0.22},
-        {"id": "st_globe2", "type": "globe_light", "label": "球形の吊り下げライト", "x": 2.525, "z": -3.2525, "y": 4.3, "radius": 0.22},
-        {"id": "st_slopebooks", "type": "slope_books", "label": "右の壁の斜面に立てかけた本（面陳）", "wall": "w_inner", "count": 4, "inset": 0.1, "showpiece": true},
-        {"id": "st_rail", "type": "handrail", "label": "手すり", "path": [[1.825, 0.0, 0.0], [1.825, -2.34, 1.73], [3.385, -2.34, 2.88]], "height": 0.85}
+        {"id": "st_globe1", "type": "globe_light", "label": "球形の吊り下げライト", "x": 0.9125, "z": -1.2, "y": 3.9128, "radius": 0.22},
+        {"id": "st_globe2", "type": "globe_light", "label": "球形の吊り下げライト", "x": 2.875, "z": -3.2525, "y": 5.444, "radius": 0.22},
+        {"id": "st_slopebooks", "type": "slope_books", "label": "壁Aの斜めの板に立てかける本（面陳。あとで置き直すので、いまは置かない）", "wall": "w_inner", "count": 4, "inset": 0.1, "showpiece": true, "hidden": true},
+        {"id": "st_rail", "type": "handrail", "label": "手すり", "path": [[1.825, 0.0, 0.0], [1.825, -2.34, 2.34], [4.165, -2.34, 4.68]], "height": 0.85}
       ],
-      "spawns": {"fromFloor1": {"x": 0.9125, "z": 0.35, "facing": 0}, "fromFloor2": {"x": 2.985, "z": -3.2525, "facing": 270}},
+      "spawns": {"fromFloor1": {"x": 0.9125, "z": 0.35, "facing": 0}, "fromFloor2": {"x": 3.765, "z": -3.2525, "facing": 270}},
       "triggers": [
         {"id": "t_st_down", "to": "floor1", "spawn": "fromStairs", "x": 0.9125, "z": 0.75, "w": 1.825, "d": 0.5},
-        {"id": "t_st_up", "to": "floor2", "spawn": "fromStairs", "x": 3.585, "z": -3.2525, "w": 0.5, "d": 1.825, "firstTimeEvent": "lookAround"}
+        {"id": "t_st_up", "to": "floor2", "spawn": "fromStairs", "x": 4.365, "z": -3.2525, "w": 0.5, "d": 1.825, "firstTimeEvent": "lookAround"}
       ]
     },
     "floor2": {
@@ -159,7 +159,7 @@
         {"side": "west", "openings": [{"z0": 7.8887, "z1": 10.0795, "note": "レジ（カウンターの奥にスタッフ側とキッチンが見える）"}, {"z0": 10.0795, "z1": 11.9045, "note": "階段の出口（階段と同じ幅1.825m）"}, {"z0": 12.5945, "z1": 14.5717, "note": "絵本コーナーへの入口"}]}
       ],
       "extraFloors": [
-        {"id": "f2_stairtop", "label": "階段の上り口", "x": -0.39, "z": 10.992, "w": 0.78, "d": 1.825, "stairsDown": {"edge": "west", "steps": 6, "note": "左の辺から、階段の箱庭の上の6段と同じ段が下っていく（見た目だけ）。上り口の端には透明な壁があり、下りるのは切り替え場所（t_f2_down）で"}, "noWalls": ["north"]},
+        {"id": "f2_stairtop", "label": "階段の上り口", "x": -0.39, "z": 10.992, "w": 0.78, "d": 1.825, "stairsDown": {"edge": "west", "steps": 9, "note": "左の辺から、階段の箱庭の上の9段と同じ段が下っていく（見た目だけ）。上り口の端には透明な壁があり、下りるのは切り替え場所（t_f2_down）で"}, "noWalls": ["north"]},
         {"id": "f2_ehonfloor", "label": "絵本コーナー", "x": -1.27, "z": 13.5856, "w": 2.55, "d": 1.9822},
         {"id": "f2_stafffloor", "label": "レジ裏（入れない）", "walkable": false, "y": 0.15, "x": -0.55, "z": 8.9809, "w": 1.09, "d": 2.1972, "noWalls": ["south"]},
         {"id": "f2_kitchenfloor", "label": "キッチン（入れない）", "walkable": false, "x": -1.68, "z": 8.844, "w": 1.17, "d": 2.471}

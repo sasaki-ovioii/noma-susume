@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { StairWallSpec, StairsSpec } from '../core/data';
 import type { BuildCtx } from '../objects/context';
 import { buildObject, footprint, rawFrame } from '../objects';
-import { bookLedges, handrail, landingShelf, slopeBooks } from '../objects/stairProps';
+import { bookLedges, handrail, landingShelf } from '../objects/stairProps';
 import { flyers, morningBoard } from '../objects/signs';
 import { Diorama } from './diorama';
 import { box, shade } from './shapes';
@@ -106,13 +106,20 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
     }
     const nrm = l.axis === 'x' ? new THREE.Vector3(0, 0, l.sign) : new THREE.Vector3(l.sign, 0, 0);
     const g = dio.addWall(w.id, nrm);
-    if (w.slopeTop) slopedBlock(dio, g, wallMat, w, l, a, b);
-    else solid(dio, g, wallMat, l, a, b, -SLAB, w.height);
+    const under = w.topUnder ? lines.find((x) => x.spec.id === w.topUnder) : undefined;
+    if (under?.spec.lean) {
+      wallUnderLean(dio, g, wallMat, l, a, b, under.spec, under.l);
+    } else {
+      solid(dio, g, wallMat, l, a, b, -SLAB, w.height);
+      if (w.lean) leanPlate(g, wallMat, w, l, a, b);
+    }
   }
   const ceiling = Math.max(...spec.walls.map((w) => w.height));
 
   // 小物
   for (const o of spec.objects) {
+    // hidden の小物は、いまは置かない（右の壁の斜めの板の本は、あとで置き直す）
+    if (o.hidden) continue;
     const parent = (o.wall && dio.wallGroup(o.wall)) || dio.root;
     const wl = lines.find((x) => x.spec.id === o.wall)?.l;
     // 壁の内側の面の座標
@@ -130,11 +137,6 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
       case 'flyers':
         flyers(o, rawFrame(o, parent), sctx, face);
         break;
-      case 'slope_books': {
-        const ws = lines.find((x) => x.spec.id === o.wall);
-        if (ws?.spec.slopeTop) slopeBooks(o, rawFrame(o, parent), sctx, ws.spec, ws.l);
-        break;
-      }
       case 'handrail':
         handrail(o.path, o.height ?? 0.85, rawFrame(o, parent), sctx);
         break;
@@ -155,40 +157,54 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
   return dio;
 }
 
-/** 壁の線の上の位置 p（line の向きの座標）での、斜めの塊の上の面の高さ */
-export function slopeTopY(w: StairWallSpec, l: WallLine, p: number) {
-  const s = w.slopeTop!;
-  const p0 = l.axis === 'z' ? w.z0 : w.x0;
-  const p1 = l.axis === 'z' ? w.z1 : w.x1;
-  return s.y0 + ((s.y1 - s.y0) * (p - p0)) / (p1 - p0);
+/** lean のある壁の斜めの板の、点 (x, z) の真上での高さ（壁の線からの距離で決まる） */
+function leanY(w: StairWallSpec, l: WallLine, x: number, z: number) {
+  const lean = w.lean!;
+  const dist = Math.max(0, Math.min(lean.reach, l.sign * ((l.axis === 'z' ? x : z) - l.line)));
+  return w.height + ((lean.topY - w.height) * dist) / lean.reach;
 }
 
 /**
- * 入って右の壁（7章・10章）。壁を、上の面がなだらかな斜面になった塊にする。
- * 壁の線から外側へ outward m 広がり、上の面の高さは壁の線に沿って y0 から y1 へ変わる。壁や床と同じ色
+ * 入って右の壁A（7章・10章）。壁の上の端から、外側へ斜めに倒した板を、2階の床の高さまで伸ばす。
+ * 板の厚さは壁と同じ。壁と同じ色
  */
-function slopedBlock(dio: Diorama, g: THREE.Group, mat: THREE.Material, w: StairWallSpec, l: WallLine, a: number, b: number) {
-  const depth = Math.max(WALL_T, w.slopeTop!.outward);
-  // 段の横の面と同じ面にするとちらつくので、2mm だけ外へずらす
-  const c0 = l.line + l.sign * 0.002;
-  const c1 = l.line + l.sign * depth;
-  // 箱を作ってから、上の面の頂点だけ、その位置の斜面の高さに動かす
+function leanPlate(g: THREE.Group, mat: THREE.Material, w: StairWallSpec, l: WallLine, a: number, b: number) {
+  const lean = w.lean!;
+  const rise = lean.topY - w.height;
+  const len = Math.hypot(lean.reach, rise);
+  const angle = Math.atan2(rise, lean.reach);
+  const mid = l.line + (l.sign * lean.reach) / 2;
+  const y = w.height + rise / 2;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+  if (l.axis === 'z') {
+    m.scale.set(len, WALL_T, b - a);
+    m.position.set(mid, y, (a + b) / 2);
+    m.rotation.z = l.sign * angle;
+  } else {
+    m.scale.set(b - a, WALL_T, len);
+    m.position.set((a + b) / 2, y, mid);
+    m.rotation.x = -l.sign * angle;
+  }
+  g.add(shade(m));
+}
+
+/**
+ * 壁B（7章）。床から、壁Aの斜めの板の縁までを埋める壁。上の端は、板の高さに合わせて斜めになる
+ */
+function wallUnderLean(dio: Diorama, g: THREE.Group, mat: THREE.Material, l: WallLine, a: number, b: number, lw: StairWallSpec, ll: WallLine) {
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const pos = geo.attributes.position;
+  const c0 = l.line;
+  const c1 = l.line + l.sign * WALL_T;
   for (let i = 0; i < pos.count; i++) {
-    const along = pos.getX(i) + 0.5; // 0..1：線の向き（a → b）
-    const across = pos.getZ(i) + 0.5; // 0..1：壁の線 → 外側
-    const p = a + (b - a) * along;
-    const q = c0 + (c1 - c0) * across;
-    const y = pos.getY(i) > 0 ? slopeTopY(w, l, p) : -SLAB;
-    if (l.axis === 'z') pos.setXYZ(i, q, y, p);
-    else pos.setXYZ(i, p, y, q);
+    const p = a + (b - a) * (pos.getX(i) + 0.5);
+    const q = c0 + (c1 - c0) * (pos.getZ(i) + 0.5);
+    const x = l.axis === 'z' ? q : p;
+    const z = l.axis === 'z' ? p : q;
+    const y = pos.getY(i) > 0 ? leanY(lw, ll, x, z) : -SLAB;
+    pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
   g.add(shade(new THREE.Mesh(geo, mat)));
-  const r = wallRect(l, a, b);
-  const rect = l.axis === 'z'
-    ? { x0: Math.min(c0, c1), x1: Math.max(c0, c1), z0: r.z0, z1: r.z1 }
-    : { x0: r.x0, x1: r.x1, z0: Math.min(c0, c1), z1: Math.max(c0, c1) };
-  dio.collision.addBlock(`wall:${g.name}`, rect);
+  dio.collision.addBlock(`wall:${g.name}`, wallRect(l, a, b));
 }
