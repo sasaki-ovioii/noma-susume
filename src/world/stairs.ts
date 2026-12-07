@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { StairWallSpec, StairsSpec } from '../core/data';
-import type { BuildCtx } from '../objects/context';
+import { addCoverBook, type BuildCtx, type Frame } from '../objects/context';
+import type { ObjSpec } from '../core/data';
 import { buildObject, footprint, rawFrame } from '../objects';
 import { bookLedges, handrail, landingShelf } from '../objects/stairProps';
 import { flyers, morningBoard } from '../objects/signs';
@@ -137,6 +138,11 @@ export function buildStairs(spec: StairsSpec, offset: [number, number, number], 
       case 'flyers':
         flyers(o, rawFrame(o, parent), sctx, face);
         break;
+      case 'slope_books': {
+        const ws = lines.find((x) => x.spec.id === o.wall);
+        if (ws?.spec.lean) leanBooks(o, rawFrame(o, parent), sctx, ws.spec, ws.l);
+        break;
+      }
       case 'handrail':
         handrail(o.path, o.height ?? 0.85, rawFrame(o, parent), sctx);
         break;
@@ -207,4 +213,42 @@ function wallUnderLean(dio: Diorama, g: THREE.Group, mat: THREE.Material, l: Wal
   geo.computeVertexNormals();
   g.add(shade(new THREE.Mesh(geo, mat)));
   dio.collision.addBlock(`wall:${g.name}`, wallRect(l, a, b));
+}
+
+/** 斜めの板に置く本の大きさ（幅×高さ×厚さ。階段の展示本と同じ大きさ） */
+const LEAN_BOOK = { w: 0.15, h: 0.21, t: 0.025 };
+
+/**
+ * 壁Aの斜めの板の上に、本を4冊、表紙を上にして置く（10章）。
+ * 板を四角形 X と見て、縦と横の辺をそれぞれ半分にした四角形 Y を X の真ん中に置き、Y の4隅に1冊ずつ。
+ * 本の上の端は、板の坂の上の方へ向ける
+ */
+function leanBooks(_o: ObjSpec, f: Frame, ctx: BuildCtx, w: StairWallSpec, l: WallLine) {
+  const lean = w.lean!;
+  const rise = lean.topY - w.height;
+  const len = Math.hypot(lean.reach, rise);
+  const c = lean.reach / len;
+  const s = rise / len;
+  const out = l.axis === 'z' ? new THREE.Vector3(l.sign, 0, 0) : new THREE.Vector3(0, 0, l.sign);
+  const up = new THREE.Vector3(0, 1, 0);
+  // 坂を上る向き u と、板の上の面の向き n（上を向き、階段の側へ少し傾く）
+  const u = out.clone().multiplyScalar(c).addScaledVector(up, s);
+  const n = out.clone().multiplyScalar(-s).addScaledVector(up, c);
+  // 本の向き：横（x）＝ u × n、縦（y）＝ u、表紙（z）＝ n
+  const bx = new THREE.Vector3().crossVectors(u, n);
+  const rot = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx, u, n), 'YXZ');
+  const p0 = l.axis === 'z' ? w.z0 : w.x0;
+  const p1 = l.axis === 'z' ? w.z1 : w.x1;
+  const B = LEAN_BOOK;
+  for (const ta of [0.25, 0.75]) {
+    for (const ts of [0.25, 0.75]) {
+      // 板の真ん中の線の上の点（壁の上の端から、坂に沿って ts の割合）
+      const p = p0 + (p1 - p0) * ta;
+      const base = l.axis === 'z' ? new THREE.Vector3(l.line, 0, p) : new THREE.Vector3(p, 0, l.line);
+      base.addScaledVector(out, lean.reach * ts).setY(w.height + rise * ts);
+      // 板の上の面に乗せる（板の厚さの半分と、本の厚さの半分だけ浮かせる）
+      base.addScaledVector(n, WALL_T / 2 + B.t / 2);
+      addCoverBook(f, ctx, base, { x: B.w, y: B.h, z: B.t }, { x: rot.x, y: rot.y, z: rot.z });
+    }
+  }
 }

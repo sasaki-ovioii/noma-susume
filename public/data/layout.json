@@ -138,7 +138,7 @@
         {"id": "st_flyers", "type": "flyers", "label": "チラシの一角", "wall": "w_north", "x0": 2.125, "x1": 3.225, "aboveStep": [1.0, 1.7], "count": 12, "showpiece": true},
         {"id": "st_globe1", "type": "globe_light", "label": "球形の吊り下げライト", "x": 0.9125, "z": -1.2, "y": 3.9128, "radius": 0.22},
         {"id": "st_globe2", "type": "globe_light", "label": "球形の吊り下げライト", "x": 2.6417, "z": -3.2525, "y": 5.2107, "radius": 0.22},
-        {"id": "st_slopebooks", "type": "slope_books", "label": "壁Aの斜めの板に立てかける本（面陳。あとで置き直すので、いまは置かない）", "wall": "w_inner", "count": 4, "inset": 0.1, "showpiece": true, "hidden": true},
+        {"id": "st_slopebooks", "type": "slope_books", "label": "壁Aの斜めの板の上の本（4冊、表紙を上にして）", "wall": "w_inner", "showpiece": true},
         {"id": "st_rail", "type": "handrail", "label": "手すり", "path": [[1.825, 0.0, 0.0], [1.825, -2.34, 2.34], [3.645, -2.34, 4.16]], "height": 0.85}
       ],
       "spawns": {"fromFloor1": {"x": 0.9125, "z": 0.35, "facing": 0}, "fromFloor2": {"x": 3.245, "z": -3.2525, "facing": 270}},
