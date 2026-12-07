@@ -215,15 +215,17 @@ function wallUnderLean(dio: Diorama, g: THREE.Group, mat: THREE.Material, l: Wal
   dio.collision.addBlock(`wall:${g.name}`, wallRect(l, a, b));
 }
 
-/** 斜めの板に置く本の大きさ（幅×高さ×厚さ。階段の展示本と同じ大きさ） */
+/** 斜めの板に置く本のもとの大きさ（幅×高さ×厚さ。階段の展示本と同じ）。scale 倍して使う */
 const LEAN_BOOK = { w: 0.15, h: 0.21, t: 0.025 };
+/** 本の下の辺に付ける木の台（左の壁の展示本の棚板と同じ：板から出る高さ0.06m、厚さ0.02m） */
+const LEAN_LEDGE = { out: 0.06, t: 0.02, margin: 0.1 };
 
 /**
- * 壁Aの斜めの板の上に、本を4冊、表紙を上にして置く（10章）。
- * 板を四角形 X と見て、縦と横の辺をそれぞれ半分にした四角形 Y を X の真ん中に置き、Y の4隅に1冊ずつ。
- * 本の上の端は、板の坂の上の方へ向ける
+ * 壁Aの斜めの板の上に、本を表紙を上にして置く（10章）。
+ * rows の at は坂に沿った位置（板の下の端0〜上の端1）、books は壁に沿った位置（板の端0〜1）。
+ * 本の上の端は坂の上の方へ向け、各段の本の下の辺に、ずり落ちないように木の台を付ける
  */
-function leanBooks(_o: ObjSpec, f: Frame, ctx: BuildCtx, w: StairWallSpec, l: WallLine) {
+function leanBooks(o: ObjSpec, f: Frame, ctx: BuildCtx, w: StairWallSpec, l: WallLine) {
   const lean = w.lean!;
   const rise = lean.topY - w.height;
   const len = Math.hypot(lean.reach, rise);
@@ -234,21 +236,35 @@ function leanBooks(_o: ObjSpec, f: Frame, ctx: BuildCtx, w: StairWallSpec, l: Wa
   // 坂を上る向き u と、板の上の面の向き n（上を向き、階段の側へ少し傾く）
   const u = out.clone().multiplyScalar(c).addScaledVector(up, s);
   const n = out.clone().multiplyScalar(-s).addScaledVector(up, c);
-  // 本の向き：横（x）＝ u × n、縦（y）＝ u、表紙（z）＝ n
+  // 本と台の向き：横（x）＝ u × n、縦（y）＝ u、表紙（z）＝ n
   const bx = new THREE.Vector3().crossVectors(u, n);
-  const rot = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx, u, n), 'YXZ');
+  const basis = new THREE.Matrix4().makeBasis(bx, u, n);
+  const rot = new THREE.Euler().setFromRotationMatrix(basis, 'YXZ');
   const p0 = l.axis === 'z' ? w.z0 : w.x0;
   const p1 = l.axis === 'z' ? w.z1 : w.x1;
-  const B = LEAN_BOOK;
-  for (const ta of [0.25, 0.75]) {
-    for (const ts of [0.25, 0.75]) {
-      // 板の真ん中の線の上の点（壁の上の端から、坂に沿って ts の割合）
-      const p = p0 + (p1 - p0) * ta;
-      const base = l.axis === 'z' ? new THREE.Vector3(l.line, 0, p) : new THREE.Vector3(p, 0, l.line);
-      base.addScaledVector(out, lean.reach * ts).setY(w.height + rise * ts);
-      // 板の上の面に乗せる（板の厚さの半分と、本の厚さの半分だけ浮かせる）
-      base.addScaledVector(n, WALL_T / 2 + B.t / 2);
-      addCoverBook(f, ctx, base, { x: B.w, y: B.h, z: B.t }, { x: rot.x, y: rot.y, z: rot.z });
+  const k = o.scale ?? 1;
+  const B = { w: LEAN_BOOK.w * k, h: LEAN_BOOK.h * k, t: LEAN_BOOK.t * k };
+  const wood = ctx.mats.get('lightWood');
+  /** 板の上の面の点（壁に沿って ta、坂に沿って距離 d m）から、板の面の外へ lift m */
+  const at = (ta: number, d: number, lift: number) => {
+    const p = p0 + (p1 - p0) * ta;
+    const v = l.axis === 'z' ? new THREE.Vector3(l.line, w.height, p) : new THREE.Vector3(p, w.height, l.line);
+    return v.addScaledVector(u, d).addScaledVector(n, WALL_T / 2 + lift);
+  };
+  const rows: { at: number; books: number[] }[] = o.rows ?? [{ at: 0.5, books: [0.5] }];
+  for (const row of rows) {
+    const d = len * row.at;
+    for (const ta of row.books) {
+      addCoverBook(f, ctx, at(ta, d, B.t / 2), { x: B.w, y: B.h, z: B.t }, { x: rot.x, y: rot.y, z: rot.z });
     }
+    // 木の台：その段の本の下の辺に沿って、本の並びより少し長く
+    const wa = Math.abs(p1 - p0);
+    const lo = Math.min(...row.books) * wa - B.w / 2 - LEAN_LEDGE.margin;
+    const hi = Math.max(...row.books) * wa + B.w / 2 + LEAN_LEDGE.margin;
+    const mid = (lo + hi) / 2 / wa;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(hi - lo, LEAN_LEDGE.t, LEAN_LEDGE.out), wood);
+    m.position.copy(at(mid, d - B.h / 2 - LEAN_LEDGE.t / 2, LEAN_LEDGE.out / 2));
+    m.quaternion.setFromRotationMatrix(basis);
+    f.group.add(shade(m));
   }
 }
