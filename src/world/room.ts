@@ -231,8 +231,8 @@ function buildExtraFloorWalls(
 ) {
   const walkable = f.walkable !== false;
   for (const e of edgesOf(f)) {
-    // 下っていく階段がつながる辺には壁を立てない
-    if (f.stairsDown?.edge === e.side) continue;
+    // 下っていく階段がつながる辺と、noWalls の辺には壁を立てない
+    if (f.stairsDown?.edge === e.side || f.noWalls?.includes(e.side)) continue;
     let parts: Interval[] = [[e.a, e.b]];
     // 部屋に接している部分（部屋の壁が受け持つ）
     const roomSpan: Interval = e.axis === 'x' ? [0, size.w] : [0, size.d];

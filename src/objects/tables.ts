@@ -104,6 +104,8 @@ export function registerCounter(o: ObjSpec, f: Frame, ctx: BuildCtx) {
   const p = o.platformY ?? 0;
   if (p > 0) group.add(box(ctx.mats.get('floorConcrete'), W, p, D, 0, 0, 0));
   group.add(box(wood, W, H, D, 0, p, 0));
+  // plain は、L字に延ばした部分などの台だけ（上の道具は置かない）
+  if (o.plain) return;
   const top = p + H;
   group.add(box(ctx.mats.get('applianceWhite'), 0.3, 0.12, 0.3, -W / 2 + 0.3, top, 0));
   group.add(box(ctx.mats.get('ironBlack'), 0.25, 0.18, 0.2, W / 2 - 0.3, top, -0.03));

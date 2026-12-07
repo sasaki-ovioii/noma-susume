@@ -7,6 +7,8 @@ import type { BuildCtx, Frame } from './context';
 
 /** ソファーの座面の高さ（6章の表） */
 const SOFA_SEAT = 0.42;
+/** ソファーのクッション（幅×高さ×厚さ）と、後ろへの傾き */
+const CUSHION = { w: 0.414, h: 0.345, t: 0.12, tilt: 0.2 };
 /** 椅子の座面の高さ（6章の表） */
 const CHAIR_SEAT = 0.45;
 
@@ -22,8 +24,10 @@ export function sofa(o: ObjSpec, f: Frame, ctx: BuildCtx) {
     const x = -W / 2 + seatW * (i + 0.5);
     group.add(box(mat, seatW - 0.015, SOFA_SEAT, seatD, x, 0, D / 2 - seatD / 2));
     const cushion = ctx.mats.get(i % 2 === 0 ? 'cushionBlue' : 'cushionWhite');
-    const c = box(cushion, 0.36, 0.3, 0.1, x, SOFA_SEAT, -D / 2 + backT + 0.05);
-    c.rotation.x = -0.2;
+    // 箱の真ん中を支点に後ろへ傾けるので、傾けたときの上の後ろの角が、背もたれの面に届くところまで前に出す
+    const reach = (CUSHION.h / 2) * Math.sin(CUSHION.tilt) + (CUSHION.t / 2) * Math.cos(CUSHION.tilt);
+    const c = box(cushion, CUSHION.w, CUSHION.h, CUSHION.t, x, SOFA_SEAT, -D / 2 + backT + reach + 0.005);
+    c.rotation.x = -CUSHION.tilt;
     group.add(c);
   }
 }

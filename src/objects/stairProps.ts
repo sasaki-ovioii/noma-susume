@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import type { ObjSpec } from '../core/data';
+import type { ObjSpec, StairWallSpec } from '../core/data';
 import { bar, box } from '../world/shapes';
 import { range } from '../world/random';
-import { addBook, bookColor, type BuildCtx, type Frame } from './context';
+import { addBook, addCoverBook, bookColor, type BuildCtx, type Frame } from './context';
+import type { WallLine } from '../world/walls';
+import { slopeTopY } from '../world/stairs';
 
 // 階段の壁と手すり（book_ledges, landing_shelf, handrail）。座標は箱庭の座標のまま使う
 
@@ -98,5 +100,36 @@ export function handrail(path: [number, number, number][], height: number, f: Fr
       const y = ay + (by - ay) * t;
       f.group.add(box(iron, 0.025, height, 0.025, x, y, z));
     }
+  }
+}
+
+/** 斜面に立てかける本の大きさ（幅×高さ×厚さ）と、後ろへの傾き */
+const SLOPE_BOOK = { w: 0.16, h: 0.22, t: 0.025, lean: 0.25 };
+
+/**
+ * 入って右の壁の斜面に、表紙を階段へ向けて本を立てかける（10章）。
+ * 壁の長さを count 等分した真ん中ごとに1冊。本の下の辺は斜面に沿わせ、少し後ろ（斜面の奥）へ傾ける
+ */
+export function slopeBooks(o: ObjSpec, f: Frame, ctx: BuildCtx, w: StairWallSpec, l: WallLine) {
+  const count = o.count ?? 4;
+  const inset = o.inset ?? 0.1;
+  const p0 = l.axis === 'z' ? w.z0 : w.x0;
+  const p1 = l.axis === 'z' ? w.z1 : w.x1;
+  // 斜面の傾き（線の向きに1m進むと何m上がるか）
+  const grade = (w.slopeTop!.y1 - w.slopeTop!.y0) / Math.abs(p1 - p0);
+  const slope = Math.atan(grade);
+  const B = SLOPE_BOOK;
+  for (let i = 0; i < count; i++) {
+    const p = p0 + ((p1 - p0) * (i + 0.5)) / count;
+    const y = slopeTopY(w, l, p);
+    const q = l.line + l.sign * (inset + (B.h / 2) * Math.sin(B.lean));
+    const cy = y + (B.h / 2) * Math.cos(B.lean) * Math.cos(slope);
+    const pos = l.axis === 'z' ? { x: q, y: cy, z: p } : { x: p, y: cy, z: q };
+    // 表紙は壁の内側（階段）を向く。本の横の向きは斜面の上り方向に合わせて傾ける
+    const faceY = l.axis === 'z' ? (l.sign > 0 ? -Math.PI / 2 : Math.PI / 2) : l.sign > 0 ? Math.PI : 0;
+    const up = Math.sign(p1 - p0); // 線の向きで、斜面が上がっていく向き
+    // 本の右（ローカル +x）が、斜面の低い側に来るとき、右を下げる
+    const rightAlong = l.axis === 'z' ? -Math.sin(faceY) : Math.cos(faceY);
+    addCoverBook(f, ctx, pos, { x: B.w, y: B.h, z: B.t }, { x: -B.lean, y: faceY, z: rightAlong * up > 0 ? slope : -slope });
   }
 }

@@ -73,6 +73,8 @@ export interface ExtraFloorSpec {
   visualSteps?: { x0: number; x1: number; count: number; dir: 'north' };
   /** 2階の階段の上り口：その辺から下っていく見た目だけの段 */
   stairsDown?: { edge: Side; steps: number };
+  /** 壁を立てない辺（2階の階段の出口とレジ裏のあいだ。レジをL字に延ばすため） */
+  noWalls?: Side[];
 }
 
 export interface SpawnSpec {
@@ -114,6 +116,21 @@ export interface RoomSpec {
   triggers: TriggerSpec[];
 }
 
+/** 階段の箱庭の、線で表した壁。(x0,z0) から (x1,z1) へ */
+export interface StairWallSpec {
+  id: string;
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+  height: number;
+  /**
+   * 壁の上を斜めにした塊にする（入って右の壁）。y0 は (x0,z0) の端の高さ、y1 は (x1,z1) の端の高さ。
+   * 塊は壁の外側へ outward m 広がり、上の面がなだらかな斜面になる
+   */
+  slopeTop?: { y0: number; y1: number; outward: number };
+}
+
 export interface StairsSpec {
   name: string;
   width: number;
@@ -122,7 +139,7 @@ export interface StairsSpec {
   flights: any[];
   topY: number;
   floors: { id: string; y: number; x0: number; x1: number; z0: number; z1: number }[];
-  walls: { id: string; x0: number; z0: number; x1: number; z1: number; height: number }[];
+  walls: StairWallSpec[];
   objects: ObjSpec[];
   spawns: Record<string, SpawnSpec>;
   triggers: TriggerSpec[];
